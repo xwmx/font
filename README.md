@@ -664,7 +664,8 @@ font help <subcommand name>
 
 ### `font help`
 
-<p><sup><a href="#subcommands">↑</a></sup></p>
+[↑](#subcommands) · See also:
+[Help](#help)
 
 ```
 Usage:
@@ -676,7 +677,17 @@ Description:
 
 ### `font install`
 
-<p><sup><a href="#subcommands">↑</a></sup></p>
+[↑](#subcommands) · See also:
+[Font Directory](#font-directory),
+[`install`](#install),
+[Sources](#sources),
+[Homebrew Casks (macOS)](#homebrew-casks-macos),
+[Installing from URLs](#installing-from-urls),
+[Using Options](#using-options),
+[`font list`](#font-list),
+[`font search`](#font-search),
+[`font status`](#font-status),
+[`font uninstall`](#font-uninstall)
 
 ```
 Usage:
@@ -728,7 +739,12 @@ Exit status:
 
 ### `font list`
 
-<p><sup><a href="#subcommands">↑</a></sup></p>
+[↑](#subcommands) · See also:
+[Font Directory](#font-directory),
+[`list`](#list),
+[`font install`](#font-install),
+[`font status`](#font-status),
+[`font uninstall`](#font-uninstall)
 
 ```
 Usage:
@@ -774,7 +790,11 @@ Exit status:
 
 ### `font search`
 
-<p><sup><a href="#subcommands">↑</a></sup></p>
+[↑](#subcommands) · See also:
+[`search`](#search),
+[`font install`](#font-install),
+[`font list`](#font-list),
+[`font show`](#font-show)
 
 ```
 Usage:
@@ -802,7 +822,13 @@ Exit status:
 
 ### `font show`
 
-<p><sup><a href="#subcommands">↑</a></sup></p>
+[↑](#subcommands) · See also:
+[`show`](#show),
+[Installing from URLs](#installing-from-urls),
+[Using Options](#using-options),
+[`font install`](#font-install),
+[`font search`](#font-search),
+[`font status`](#font-status)
 
 ```
 Usage:
@@ -840,7 +866,13 @@ Exit status:
 
 ### `font status`
 
-<p><sup><a href="#subcommands">↑</a></sup></p>
+[↑](#subcommands) · See also:
+[Checking Status](#checking-status),
+[Installing from URLs](#installing-from-urls),
+[Using Options](#using-options),
+[`font install`](#font-install),
+[`font list`](#font-list),
+[`font uninstall`](#font-uninstall)
 
 ```
 Usage:
@@ -873,7 +905,8 @@ Examples:
 
 ### `font subcommands`
 
-<p><sup><a href="#subcommands">↑</a></sup></p>
+[↑](#subcommands) · See also:
+[`font help`](#font-help)
 
 ```
 Usage:
@@ -888,7 +921,13 @@ Description:
 
 ### `font uninstall`
 
-<p><sup><a href="#subcommands">↑</a></sup></p>
+[↑](#subcommands) · See also:
+[`uninstall`](#uninstall),
+[Installing from URLs](#installing-from-urls),
+[Using Options](#using-options),
+[`font install`](#font-install),
+[`font list`](#font-list),
+[`font status`](#font-status)
 
 ```
 Usage:
@@ -922,7 +961,8 @@ Examples:
 
 ### `font version`
 
-<p><sup><a href="#subcommands">↑</a></sup></p>
+[↑](#subcommands) · See also:
+[Installation](#installation)
 
 ```
 Usage:
