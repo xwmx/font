@@ -157,11 +157,31 @@ sudo FONT_DIR=/usr/local/share/fonts font install fontshare satoshi
 
 ## Usage
 
-<p><sup><a href="#font">↑</a></sup></p>
+<div align="center">
+  <a href="#installing">Installing</a>&nbsp;·
+  <a href="#listing">Listing</a>&nbsp;·
+  <a href="#searching">Searching</a>&nbsp;·
+  <a href="#showing">Showing</a>&nbsp;·
+  <a href="#uninstalling">Uninstalling</a>&nbsp;·
+  <a href="#other">Other</a>
+</div>
 
-### Installing Fonts
+<p align="center"></p><!-- spacer -->
 
-<p><sup><a href="#usage">↑</a></sup></p>
+<div align="center">
+  <a href="#font">&nbsp;↑&nbsp;</a>
+</div>
+
+<p align="center"></p><!-- spacer -->
+
+### Installing
+
+<p>
+  <sup>
+    <a href="#usage">↑</a> ·
+    <a href="#font-install"><code>font install</code></a>
+  </sup>
+</p>
 
 To install a font, use `font install` with a source and a font name:
 
@@ -183,9 +203,9 @@ Fonts are downloaded as an archive, and every `.otf` and `.ttf` file in the arch
 
 A URL can be used in place of a source and font name. See [Installing from URLs](#installing-from-urls).
 
-### Sources
+#### Sources
 
-<p><sup><a href="#usage">↑</a></sup></p>
+<p><sup><a href="#installing">↑</a></sup></p>
 
 `font` currently supports the following sources:
 
@@ -204,55 +224,9 @@ Downloading 'Open Sans' from google...
 Installed 20 font file(s) for 'Open Sans' into /Users/example/Library/Fonts
 ```
 
-#### Searching Fonts
+#### Homebrew Casks (macOS)
 
-<p><sup><a href="#usage">↑</a></sup></p>
-
-`font search` searches the online font catalogs from [Homebrew](https://formulae.brew.sh/cask-font/), [Fontshare](https://www.fontshare.com/), and [Google Fonts](https://fonts.google.com/). It matches font names and displays the source-specific install command and catalog page URL for each result:
-
-```bash
-font search mont
-```
-
-The search is case-insensitive and accepts extended regular expressions, just like `font list`:
-
-```bash
-# Search for names containing "space" or "clash"
-font search 'space|clash'
-
-# Search for names beginning with "mono"
-font search '^mono'
-
-# Search for names ending in "sans"
-font search 'sans$'
-```
-
-Quote expressions that contain shell characters such as `|`, `(`, `)`, or `$` so the shell passes the expression to `font` unchanged.
-
-Results are grouped by source. Each match includes a ready-to-use install command and a link to the font's catalog page. For example:
-
-```text
-Homebrew:
-  Font Fira Code
-    font install homebrew font-fira-code
-    https://formulae.brew.sh/cask/font-fira-code
-
-Fontshare:
-  General Sans
-    font install fontshare general-sans
-    https://www.fontshare.com/fonts/general-sans
-
-Google:
-  Montserrat
-    font install google Montserrat
-    https://fonts.google.com/specimen/Montserrat
-```
-
-The search requires an internet connection and `curl`, `grep`, `awk`, and `sed`. It searches the online catalogs; it does not install fonts. Use the install command shown with a result to install a font.
-
-### Homebrew Casks (macOS)
-
-<p><sup><a href="#usage">↑</a></sup></p>
+<p><sup><a href="#installing">↑</a></sup></p>
 
 The `homebrew` source installs fonts from [Homebrew's font casks](https://formulae.brew.sh/cask-font/). Use the full cask name, which always starts with `font-`:
 
@@ -270,9 +244,9 @@ Instead of downloading and copying files itself, `font` runs `brew install --cas
 - Homebrew manages the font files, so [`FONT_DIR`](#font-directory) is ignored.
 - `font list`, `font status`, and `font uninstall` ask Homebrew directly, so they work with every installed font cask, including ones you installed with `brew` before using `font`.
 
-### Installing from URLs
+#### Installing from URLs
 
-<p><sup><a href="#usage">↑</a></sup></p>
+<p><sup><a href="#installing">↑</a></sup></p>
 
 Instead of a source and font name, `font install` accepts a URL. `font status`, `font uninstall`, and `font show` accept the same URL forms, so a URL identifies the same font across these commands. These URLs are recognized:
 
@@ -297,7 +271,7 @@ Installed: 'Montserrat' (google) [18/18 file(s) present]
 
 Quote URLs that contain `&` or `?` so your shell doesn't interpret them.
 
-#### Direct Links
+##### Direct Links
 
 <p><sup><a href="#installing-from-urls">↑</a></sup></p>
 
@@ -324,7 +298,7 @@ Some things to keep in mind:
 - Two links with the same file name, including `file://` URLs, share one record, so the second install replaces the first.
 - `font install url Example` does not work, since the link itself is needed to download or copy the file. Use the URL. `font status`, `font uninstall`, and `font show` can use either form.
 
-#### Local Files
+##### Local Files
 
 <p><sup><a href="#installing-from-urls">↑</a></sup></p>
 
@@ -347,49 +321,14 @@ The file is copied instead of downloaded, so `curl` isn't needed. Local files ar
 ! File not found: /Users/example/Downloads/Missing.zip
 ```
 
-### Using Options
+### Listing
 
-<p><sup><a href="#usage">↑</a></sup></p>
-
-`font install`, `font status`, `font uninstall`, and `font show` identify a font with a source and font name, or with a URL. Each of these can also be given as an option with a value:
-
-| Option              | Same as                                    |
-|:--------------------|:-------------------------------------------|
-| `--source <source>` | The `<source>` argument                    |
-| `--font <font>`     | The `<font>` argument                      |
-| `--url <url>`       | A [URL](#installing-from-urls) argument    |
-
-These commands are all equivalent:
-
-```
-font install google "Open Sans"
-font install --source google --font "Open Sans"
-font install --font "Open Sans" --source google
-font install --source google "Open Sans"
-```
-
-as are these:
-
-```
-font status https://fonts.google.com/specimen/Montserrat
-font status --url https://fonts.google.com/specimen/Montserrat
-font status --url=https://fonts.google.com/specimen/Montserrat
-```
-
-Options and arguments can be mixed, since each one fills whichever of the source or font is still missing. `--url` is the exception: it identifies the font by itself, so it can't be combined with a source or font, whether given as an option or an argument.
-
-An option without a value, a `--url` value that isn't a URL, or a `--url` combined with a source or font exits with status `1` and an error message:
-
-```
-> font install --url https://example.com/fonts/Example.zip --source google
-! A URL can't be combined with a source or font.
-```
-
-`font list` has its own [`--source` and `--no-source`](#listing-fonts) options, which filter the list.
-
-### Listing Fonts
-
-<p><sup><a href="#usage">↑</a></sup></p>
+<p>
+  <sup>
+    <a href="#usage">↑</a> ·
+    <a href="#font-list"><code>font list</code></a>
+  </sup>
+</p>
 
 `font list` shows the fonts installed with `font`, followed by all font files found in the system's font directories:
 
@@ -487,9 +426,122 @@ On Linux:
 
 `.otf`, `.ttf`, `.ttc`, `.otc`, and `.dfont` files are included.
 
-### Checking Status
+### Searching
 
-<p><sup><a href="#usage">↑</a></sup></p>
+<p>
+  <sup>
+    <a href="#usage">↑</a> ·
+    <a href="#font-search"><code>font search</code></a>
+  </sup>
+</p>
+
+`font search` searches the online font catalogs from [Homebrew](https://formulae.brew.sh/cask-font/), [Fontshare](https://www.fontshare.com/), and [Google Fonts](https://fonts.google.com/). It matches font names and displays the source-specific install command and catalog page URL for each result:
+
+```bash
+font search mont
+```
+
+The search is case-insensitive and accepts extended regular expressions, just like `font list`:
+
+```bash
+# Search for names containing "space" or "clash"
+font search 'space|clash'
+
+# Search for names beginning with "mono"
+font search '^mono'
+
+# Search for names ending in "sans"
+font search 'sans$'
+```
+
+Quote expressions that contain shell characters such as `|`, `(`, `)`, or `$` so the shell passes the expression to `font` unchanged.
+
+Results are grouped by source. Each match includes a ready-to-use install command and a link to the font's catalog page. For example:
+
+```text
+Homebrew:
+  Font Fira Code
+    font install homebrew font-fira-code
+    https://formulae.brew.sh/cask/font-fira-code
+
+Fontshare:
+  General Sans
+    font install fontshare general-sans
+    https://www.fontshare.com/fonts/general-sans
+
+Google:
+  Montserrat
+    font install google Montserrat
+    https://fonts.google.com/specimen/Montserrat
+```
+
+The search requires an internet connection and `curl`, `grep`, `awk`, and `sed`. It searches the online catalogs; it does not install fonts. Use the install command shown with a result to install a font.
+
+### Showing
+
+<p>
+  <sup>
+    <a href="#usage">↑</a> ·
+    <a href="#font-show"><code>font show</code></a>
+  </sup>
+</p>
+
+`font show` displays what is known about a font, including its description, category, designer, license, styles, statistics, catalog page, download URL, and whether it is installed. The fields shown depend on the source:
+
+```bash
+font show fontshare satoshi
+font show google "Open Sans"
+font show homebrew font-fira-code
+```
+
+A [URL](#installing-from-urls) can be used in place of a source and font, as in `font show https://fonts.google.com/specimen/Montserrat`.
+
+The font is looked up in its source's catalog, so `font show` requires an internet connection. If the font can't be found, `font show` exits with status `1`. The [`--source`, `--font`, and `--url` options](#using-options) can be used instead of arguments.
+
+### Uninstalling
+
+<p>
+  <sup>
+    <a href="#usage">↑</a> ·
+    <a href="#font-uninstall"><code>font uninstall</code></a>
+  </sup>
+</p>
+
+`font uninstall` removes only the files that `font` installed for that font:
+
+```
+> font uninstall fontshare satoshi
+Removed 6 font file(s) for 'satoshi' (fontshare)
+```
+
+Install records are kept for the user that ran `font install`, so run `font uninstall` the same way you ran `font install`. For example, a font installed with `sudo` is uninstalled with `sudo`.
+
+A [URL](#installing-from-urls) can be used in place of a source and font, as in `font uninstall https://example.com/fonts/Example.zip`.
+
+Fonts from the `homebrew` source are removed with `brew uninstall --cask`:
+
+```
+> font uninstall homebrew font-fira-code
+Removed 'font-fira-code' (homebrew)
+```
+
+### Other
+
+<p>
+  <sup>
+    <a href="#usage">↑</a> ·
+    <a href="#font-status"><code>font status</code></a>
+  </sup>
+</p>
+
+#### Checking Status
+
+<p>
+  <sup>
+    <a href="#other">↑</a> ·
+    <a href="#font-status"><code>font status</code></a>
+  </sup>
+</p>
 
 `font status` reports whether a font is installed. It exits with status `0` when every recorded file is present and `1` otherwise, so it can be used in scripts:
 
@@ -517,27 +569,53 @@ For the `homebrew` source, `font status` asks Homebrew whether the cask is insta
 Installed: 'font-fira-code' (homebrew)
 ```
 
-### Uninstalling Fonts
+#### Using Options
 
-<p><sup><a href="#usage">↑</a></sup></p>
+<p>
+  <sup>
+    <a href="#other">↑</a> ·
+    <a href="#font-install"><code>font install</code></a>,
+    <a href="#font-status"><code>font status</code></a>,
+    <a href="#font-uninstall"><code>font uninstall</code></a>,
+    <a href="#font-show"><code>font show</code></a>
+  </sup>
+</p>
 
-`font uninstall` removes only the files that `font` installed for that font:
+`font install`, `font status`, `font uninstall`, and `font show` identify a font with a source and font name, or with a URL. Each of these can also be given as an option with a value:
+
+| Option              | Same as                                    |
+|:--------------------|:-------------------------------------------|
+| `--source <source>` | The `<source>` argument                    |
+| `--font <font>`     | The `<font>` argument                      |
+| `--url <url>`       | A [URL](#installing-from-urls) argument    |
+
+These commands are all equivalent:
 
 ```
-> font uninstall fontshare satoshi
-Removed 6 font file(s) for 'satoshi' (fontshare)
+font install google "Open Sans"
+font install --source google --font "Open Sans"
+font install --font "Open Sans" --source google
+font install --source google "Open Sans"
 ```
 
-Install records are kept for the user that ran `font install`, so run `font uninstall` the same way you ran `font install`. For example, a font installed with `sudo` is uninstalled with `sudo`.
-
-A [URL](#installing-from-urls) can be used in place of a source and font, as in `font uninstall https://example.com/fonts/Example.zip`.
-
-Fonts from the `homebrew` source are removed with `brew uninstall --cask`:
+as are these:
 
 ```
-> font uninstall homebrew font-fira-code
-Removed 'font-fira-code' (homebrew)
+font status https://fonts.google.com/specimen/Montserrat
+font status --url https://fonts.google.com/specimen/Montserrat
+font status --url=https://fonts.google.com/specimen/Montserrat
 ```
+
+Options and arguments can be mixed, since each one fills whichever of the source or font is still missing. `--url` is the exception: it identifies the font by itself, so it can't be combined with a source or font, whether given as an option or an argument.
+
+An option without a value, a `--url` value that isn't a URL, or a `--url` combined with a source or font exits with status `1` and an error message:
+
+```
+> font install --url https://example.com/fonts/Example.zip --source google
+! A URL can't be combined with a source or font.
+```
+
+`font list` has its own [`--source` and `--no-source`](#listing) options, which filter the list.
 
 ## Help
 
