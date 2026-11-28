@@ -37,6 +37,7 @@ Available subcommands:
   help
   install
   list
+  open
   search
   show
   status
@@ -61,6 +62,7 @@ HEREDOC
 help
 install
 list
+open
 search
 show
 status
