@@ -4,14 +4,15 @@ load test_helper
 
 setup_file() {
   export _HELP_HEADER=
-  _HELP_HEADER="\
-  __     ___      ___         .
- / _|   /\\  \\   /' _ \`\\     .o8
-| |_   /::\\  \\  /\\ \\/\\ \\  .o888oo
-|  _| /:/\\:\\__\\ \\ \\_\\ \\_\\   888
-|_|   \\:\\/:/  /  \\/_/\\/_/   888
-       \\::/  /              888 .
-        \\/__/               \"888\""
+  _HELP_HEADER="$(cat <<HEREDOC
+  __         ___      ___
+ / _|  ____ /' _ \`\\  /\\  \\
+| |_  / __ \\/\\ \\/\\ \\ \\:\\  \\ 
+|  _|/ /_/ /\\ \\_\\ \\_\\/::\\__\\ 
+|_|  \\____/  \\/_/\\/_/:/\\/__/
+                    \\/__/
+HEREDOC
+  )"
 }
 
 @test "'font' with no arguments exits with status 0." {
@@ -123,26 +124,26 @@ HEREDOC
 
 @test "'font' with no arguments prints help." {
   run "${_FONT}"
-  _compare "${_HELP_HEADER}" "$(IFS=$'\n'; echo "${lines[*]:0:7}")"
-  [[ "$(IFS=$'\n'; echo "${lines[*]:0:7}")" == "${_HELP_HEADER}" ]]
+  _compare "${_HELP_HEADER}" "$(IFS=$'\n'; echo "${lines[*]:0:6}")"
+  [[ "$(IFS=$'\n'; echo "${lines[*]:0:6}")" == "${_HELP_HEADER}" ]]
 }
 
 @test "'font -h' prints help." {
   run "${_FONT}" -h
-  _compare "${_HELP_HEADER}" "$(IFS=$'\n'; echo "${lines[*]:0:7}")"
-  [[ "$(IFS=$'\n'; echo "${lines[*]:0:7}")" == "${_HELP_HEADER}" ]]
+  _compare "${_HELP_HEADER}" "$(IFS=$'\n'; echo "${lines[*]:0:6}")"
+  [[ "$(IFS=$'\n'; echo "${lines[*]:0:6}")" == "${_HELP_HEADER}" ]]
 }
 
 @test "'font --help' prints help." {
   run "${_FONT}" --help
-  _compare "${_HELP_HEADER}" "$(IFS=$'\n'; echo "${lines[*]:0:7}")"
-  [[ "$(IFS=$'\n'; echo "${lines[*]:0:7}")" == "${_HELP_HEADER}" ]]
+  _compare "${_HELP_HEADER}" "$(IFS=$'\n'; echo "${lines[*]:0:6}")"
+  [[ "$(IFS=$'\n'; echo "${lines[*]:0:6}")" == "${_HELP_HEADER}" ]]
 }
 
 @test "'font help' prints help." {
   run "${_FONT}" help
-  _compare "${_HELP_HEADER}" "$(IFS=$'\n'; echo "${lines[*]:0:7}")"
-  [[ "$(IFS=$'\n'; echo "${lines[*]:0:7}")" == "${_HELP_HEADER}" ]]
+  _compare "${_HELP_HEADER}" "$(IFS=$'\n'; echo "${lines[*]:0:6}")"
+  [[ "$(IFS=$'\n'; echo "${lines[*]:0:6}")" == "${_HELP_HEADER}" ]]
 }
 
 @test "'font help help' prints 'help' subcommand usage." {

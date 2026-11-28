@@ -118,14 +118,55 @@ setup() {
 # _compare()
 #
 # Usage:
-#   _compare <expected> <actual>
+#   _compare [-p|--plain] [-d|--diff] <expected> <actual>
 #
 # Description:
-#   Compare the content of a variable against an expected value. When used
-#   within a `@test` block the output is only displayed when the test fails.
+#   Compare the content of a variable against an expected value. By default,
+#   uses unified diff; pass -p or --plain to print expected and actual blocks
+#   directly. When used within a `@test` block the output is only displayed when
+#   the test fails.
 _compare() {
-  local _expected="${1:-}"
+  # Default mode: "diff" or "plain"
+  local _mode="${_COMPARE_MODE:-plain}"
+
+  while (($#))
+  do
+    case "${1:-}" in
+      -p|--plain)
+        _mode="plain"
+        shift
+        ;;
+      -d|--diff)
+        _mode="diff"
+        shift
+        ;;
+      --)
+        shift
+        break
+        ;;
+      -*)
+        printf "_compare: unknown option: %s\n" "${1}" >&2
+        return 2
+        ;;
+      *)
+        break
+        ;;
+    esac
+  done
+
   local _actual="${2:-}"
-  printf "expected:\n%s\n" "${_expected}"
-  printf "actual:\n%s\n" "${_actual}"
+  local _expected="${1:-}"
+
+  if [[ "${_mode}" == "plain" ]]
+  then
+    printf "expected:\n'%s'\n"  "${_expected}"
+    printf "actual:\n'%s'\n"    "${_actual}"
+  else
+    diff                              \
+      -u                              \
+      --label "expected"              \
+      --label "actual"                \
+      <(printf "%s\n" "${_expected}") \
+      <(printf "%s\n" "${_actual}")
+  fi
 }
