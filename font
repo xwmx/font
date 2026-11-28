@@ -1935,22 +1935,43 @@ search() {
   local _page_index=0
   local _pid=
 
-  printf "Searching catalogs...\n" 1>&2
-  curl -fsSL --connect-timeout 3 --max-time 8 \
-    "https://formulae.brew.sh/cask-font/" -o "${_homebrew_file}" &
-  local _homebrew_pid=$!
-  curl -fsSL --compressed --connect-timeout 3 --max-time 8 \
-    "https://fonts.google.com/metadata/fonts" -o "${_google_file}" &
-  local _google_pid=$!
+  printf "Searching catalogs...\\n" 1>&2
+
+  curl                                    \
+    -fsSL                                 \
+    --connect-timeout 3                   \
+    --max-time 8                          \
+    "https://formulae.brew.sh/cask-font/" \
+    -o "${_homebrew_file}" &
+
+  local _homebrew_pid="${!}"
+
+  curl                                        \
+    -fsSL                                     \
+    --compressed                              \
+    --connect-timeout 3                       \
+    --max-time 8                              \
+    "https://fonts.google.com/metadata/fonts" \
+    -o "${_google_file}" &
+
+  local _google_pid="${!}"
+
   # Fontshare currently exposes a small catalog (about 100 families). Request
   # it in one response rather than paging through it; the larger page size also
   # avoids a second round-trip if the catalog grows modestly.
-  curl -fsSL --compressed --connect-timeout 3 --max-time 8 \
-    "https://api.fontshare.com/v2/fonts?limit=1000&offset=0" -o "${_fontshare_file}" &
-  local _fontshare_pid=$!
+  curl                                                        \
+    -fsSL                                                     \
+    --compressed                                              \
+    --connect-timeout 3                                       \
+    --max-time 8                                              \
+    "https://api.fontshare.com/v2/fonts?limit=1000&offset=0"  \
+    -o "${_fontshare_file}" &
+
+  local _fontshare_pid="${!}"
 
   # Homebrew's font listing is a dedicated HTML page.
-  if wait "${_homebrew_pid}"; then
+  if wait "${_homebrew_pid}"
+  then
     awk '
       function cell_text(value) {
         gsub(/<[^>]*>/, "", value)
@@ -1983,33 +2004,42 @@ search() {
       }
     ' "${_homebrew_file}" > "${_records_file}"
   else
-    _warn printf "homebrew: unable to fetch font listing\n"
+    _warn printf "homebrew: unable to fetch font listing\\n"
+
     : > "${_records_file}"
   fi
+
   _show_matches "Homebrew"
 
   # The Fontshare API currently returns its complete catalog in one response.
   # Keeping this to one request avoids serial page discovery and pagination
   # latency on every search.
   : > "${_fontshare_records}"
-  if wait "${_fontshare_pid}"; then
+
+  if wait "${_fontshare_pid}"
+  then
     _json_records fontshare "${_fontshare_file}" > "${_fontshare_records}"
   else
-    _warn printf "fontshare: unable to fetch catalog (request timed out or failed)\n"
+    _warn printf "fontshare: unable to fetch catalog (request timed out or failed)\\n"
   fi
+
   cp "${_fontshare_records}" "${_records_file}"
+
   _show_matches "Fontshare"
 
   # Google Fonts prefixes its JSON response with an anti-hijacking marker.
-  if wait "${_google_pid}"; then
+  if wait "${_google_pid}"
+  then
     _json_catalog google "" search "${_google_file}" > "${_records_file}"
   else
-    _warn printf "google: unable to fetch catalog\n"
+    _warn printf "google: unable to fetch catalog\\n"
+
     : > "${_records_file}"
   fi
+
   _show_matches "Google"
 
-  printf "\n%s match(es)\n" "${_total}"
+  printf "\\n%s match(es)\\n" "${_total}"
 }
 
 # ------------------------------------------------------------------------ show
