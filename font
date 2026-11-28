@@ -1158,7 +1158,8 @@ install() {
 
     : > "${_manifest_file}"
 
-      local _base_name=
+    local _base_name=
+    local _count=0
     local _dest_path=
     local _font_file=
 
@@ -1226,7 +1227,8 @@ install() {
 
     : > "${_manifest_file}"
 
-      local _base_name=
+    local _base_name=
+    local _count=0
     local _dest_path=
     local _font_file=
 
@@ -1387,7 +1389,8 @@ install() {
 
     : > "${_manifest_file}"
 
-      local _base_name=
+    local _base_name=
+    local _count=0
     local _dest_path=
     local _font_file=
 
