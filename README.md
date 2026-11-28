@@ -527,11 +527,17 @@ Removed 'font-fira-code' (homebrew)
 
 ### More
 
+<p>
+  <sup>
+    <a href="#usage">↑</a> ·
+  </sup>
+</p>
+
 #### Checking Status
 
 <p>
   <sup>
-    <a href="#other">↑</a> ·
+    <a href="#more">↑</a> ·
     <a href="#font-status"><code>font status</code></a>
   </sup>
 </p>
@@ -566,7 +572,7 @@ Installed: 'font-fira-code' (homebrew)
 
 <p>
   <sup>
-    <a href="#other">↑</a> ·
+    <a href="#more">↑</a> ·
     <a href="#font-install"><code>font install</code></a>,
     <a href="#font-status"><code>font status</code></a>,
     <a href="#font-uninstall"><code>font uninstall</code></a>,
