@@ -1,24 +1,24 @@
-
-<div align="center">
+<!--
+<div align="left">
 <table>
 <tr>
 <td>
-
-<pre><code>       __         ___      ___
-      / _|  ____ /' _ `\  /\  \
-     | |_  / __ \/\ \/\ \ \:\  \ 
-     |  _|/ /_/ /\ \_\ \_\/::\__\ 
-     |_|  \____/  \/_/\/_/:/\/__/
-                         \/__/</code></pre>
-
+-->
+<pre><code>  __         ___      ___
+ / _|  ____ /' _ `\  /\  \
+| |_  / __ \/\ \/\ \ \:\  \ 
+|  _|/ /_/ /\ \_\ \_\/::\__\ 
+|_|  \____/  \/_/\/_/:/\/__/
+                    \/__/</code></pre>
+<!--
 </td>
 </tr>
 </table>
 </div>
-
+-->
 <br/>
 
-<div align="center">
+<div align="left">
   <a href="https://github.com/xwmx/font/actions" rel="nofollow">
     <img  src="https://img.shields.io/github/actions/workflow/status/xwmx/font/tests.yml?branch=main"
           alt="Build Status"
