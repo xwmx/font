@@ -2043,37 +2043,52 @@ Examples:
   ${_ME} show https://fonts.google.com/specimen/Montserrat
   ${_ME} show https://example.com/fonts/Example.zip
 HEREDOC
-_find_installed_font() {
-  local wanted="${1##*/}"
-  local dir path base
-  local dirs=("${_FONT_DIR}" "${HOME}/Library/Fonts" /Library/Fonts
-              /System/Library/Fonts /System/Library/Fonts/Supplemental
-              "${HOME}/.fonts" /usr/local/share/fonts /usr/share/fonts)
-  local wanted_lower="${wanted,,}"
-
-  [[ -f "${1}" ]] && { printf '%s\n' "$1"; return 0; }
-
-  for dir in "${dirs[@]}"
-  do
-    [[ -d "${dir}" ]] || continue
-
-    while IFS= read -r path
-    do
-      base="${path##*/}"
-
-      if [[ "${base,,}" == "${wanted_lower}" ]]
-      then
-        printf '%s\n' "${path}"
-
-        return 0
-      fi
-    done < <(find "${dir}" -type f -print 2>/dev/null)
-  done
-
-  return 1
-}
-
 show() {
+  _show_find_installed_font() {
+    local base=
+    local dir=
+    local dirs=(
+      "${_FONT_DIR}"
+      "${HOME}/Library/Fonts"
+      "/Library/Fonts"
+      "/System/Library/Fonts"
+      "/System/Library/Fonts/Supplemental"
+      "${HOME}/.fonts"
+      "/usr/local/share/fonts"
+      "/usr/share/fonts"
+    )
+    local path=
+    local wanted="${1##*/}"
+
+    local wanted_lower="${wanted,,}"
+
+    if [[ -f "${1}" ]]
+    then
+      printf "%s\\n" "${1}"
+
+      return 0
+    fi
+
+    for dir in "${dirs[@]}"
+    do
+      [[ -d "${dir}" ]] || continue
+
+      while IFS= read -r path
+      do
+        base="${path##*/}"
+
+        if [[ "${base,,}" == "${wanted_lower}" ]]
+        then
+          printf '%s\n' "${path}"
+
+          return 0
+        fi
+      done < <(find "${dir}" -type f -print 2>/dev/null)
+    done
+
+    return 1
+  }
+
   local _axes=
   local _brew_file=
   local _brew_pid=
@@ -2191,7 +2206,7 @@ show() {
   # fast to identify and avoids network requests for the common local case.
   if [[ -z "${_source:-}" ]]
   then
-    if _local_path="$(_find_installed_font "${_font}")"
+    if _local_path="$(_show_find_installed_font "${_font}")"
     then
       _source="local"
     else
