@@ -529,7 +529,7 @@ Removed 'font-fira-code' (homebrew)
 
 <p>
   <sup>
-    <a href="#usage">↑</a> ·
+    <a href="#usage">↑</a>
   </sup>
 </p>
 
