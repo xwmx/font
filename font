@@ -2045,9 +2045,8 @@ Examples:
 HEREDOC
 show() {
   _show_find_installed_font() {
-    local base=
-    local dir=
-    local dirs=(
+    local _base=
+    local _dirs=(
       "${_FONT_DIR}"
       "${HOME}/Library/Fonts"
       "/Library/Fonts"
@@ -2069,21 +2068,22 @@ show() {
       return 0
     fi
 
-    for dir in "${dirs[@]}"
+    local __dir=
+    for   __dir in "${_dirs[@]}"
     do
-      [[ -d "${dir}" ]] || continue
+      [[ -d "${__dir}" ]] || continue
 
       while IFS= read -r path
       do
-        base="${path##*/}"
+        _base="${path##*/}"
 
-        if [[ "${base,,}" == "${wanted_lower}" ]]
+        if [[ "${_base,,}" == "${wanted_lower}" ]]
         then
-          printf '%s\n' "${path}"
+          printf "%s\\n" "${path}"
 
           return 0
         fi
-      done < <(find "${dir}" -type f -print 2>/dev/null)
+      done < <(find "${__dir}" -type f -print 2>/dev/null)
     done
 
     return 1
