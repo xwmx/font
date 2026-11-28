@@ -158,12 +158,12 @@ sudo FONT_DIR=/usr/local/share/fonts font install fontshare satoshi
 ## Usage
 
 <div align="center">
-  <a href="#installing">Installing</a>&nbsp;·
-  <a href="#listing">Listing</a>&nbsp;·
-  <a href="#searching">Searching</a>&nbsp;·
-  <a href="#showing">Showing</a>&nbsp;·
-  <a href="#uninstalling">Uninstalling</a>&nbsp;·
-  <a href="#other">Other</a>
+  <a href="#install"><code>install</code></a>&nbsp;·
+  <a href="#list"><code>list</code></a>&nbsp;·
+  <a href="#search"><code>search</code></a>&nbsp;·
+  <a href="#show"><code>show</code></a>&nbsp;·
+  <a href="#uninstall"><code>uninstall</code></a>&nbsp;·
+  <a href="#more">more</a>
 </div>
 
 <p align="center"></p><!-- spacer -->
@@ -174,7 +174,7 @@ sudo FONT_DIR=/usr/local/share/fonts font install fontshare satoshi
 
 <p align="center"></p><!-- spacer -->
 
-### Installing
+### `install`
 
 <p>
   <sup>
@@ -321,7 +321,7 @@ The file is copied instead of downloaded, so `curl` isn't needed. Local files ar
 ! File not found: /Users/example/Downloads/Missing.zip
 ```
 
-### Listing
+### `list`
 
 <p>
   <sup>
@@ -426,7 +426,7 @@ On Linux:
 
 `.otf`, `.ttf`, `.ttc`, `.otc`, and `.dfont` files are included.
 
-### Searching
+### `search`
 
 <p>
   <sup>
@@ -477,7 +477,7 @@ Google:
 
 The search requires an internet connection and `curl`, `grep`, `awk`, and `sed`. It searches the online catalogs; it does not install fonts. Use the install command shown with a result to install a font.
 
-### Showing
+### `show`
 
 <p>
   <sup>
@@ -498,7 +498,7 @@ A [URL](#installing-from-urls) can be used in place of a source and font, as in 
 
 The font is looked up in its source's catalog, so `font show` requires an internet connection. If the font can't be found, `font show` exits with status `1`. The [`--source`, `--font`, and `--url` options](#using-options) can be used instead of arguments.
 
-### Uninstalling
+### `uninstall`
 
 <p>
   <sup>
@@ -525,14 +525,7 @@ Fonts from the `homebrew` source are removed with `brew uninstall --cask`:
 Removed 'font-fira-code' (homebrew)
 ```
 
-### Other
-
-<p>
-  <sup>
-    <a href="#usage">↑</a> ·
-    <a href="#font-status"><code>font status</code></a>
-  </sup>
-</p>
+### More
 
 #### Checking Status
 
