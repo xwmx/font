@@ -3117,7 +3117,6 @@ list() {
   }
 
   local _found=0
-  local _manifest_file=
   local _no_source=0
   local _query=
   local _source_filter=
@@ -3281,11 +3280,12 @@ list() {
   local _entries=()
   local _manifest_entry=
 
-  for _manifest_file in "${_MANIFEST_DIR}"/*/*
+  local __manifest_file=
+  for   __manifest_file in "${_MANIFEST_DIR}"/*/*
   do
-    [[ -f "${_manifest_file}" ]] || continue
+    [[ -f "${__manifest_file}" ]] || continue
 
-    _manifest_entry="$(basename "$(dirname "${_manifest_file}")") $(basename "${_manifest_file}")"
+    _manifest_entry="$(basename "$(dirname "${__manifest_file}")") $(basename "${__manifest_file}")"
 
     # Homebrew font casks are listed from Homebrew itself, below.
     if [[ "${_manifest_entry}" == homebrew\ * ]]
