@@ -1815,13 +1815,13 @@ install() {
       _install_from_fontshare "${_font}" "${_manifest_file}"
       ;;
     google)
-      _install_from_google "${_font}" "${_manifest_file}"
+      _install_from_google    "${_font}" "${_manifest_file}"
       ;;
     homebrew)
-      _install_from_homebrew "${_font}" "${_manifest_file}"
+      _install_from_homebrew  "${_font}" "${_manifest_file}"
       ;;
     url)
-      _install_from_url "${_font}" "${_manifest_file}" "${_font_url}"
+      _install_from_url       "${_font}" "${_manifest_file}" "${_font_url}"
       ;;
     *)
       _exit_1 printf "Unsupported font source: %s\\n" "${_source}"
@@ -1949,21 +1949,22 @@ search() {
   }
 
   # Fetch independent catalogs concurrently so network latency is shared.
-  local _homebrew_file=$(_temp file .html)
-  local _fontshare_file=$(_temp file .json)
-  local _google_file=$(_temp file .json)
-  local _fontshare_records=$(_temp file .txt)
-  local _page_file=
-  local _page_records=
-  local _count_total=0
-  local _max_offset=0
+
   local _batch_offset=0
-  local _page_offset=0
-  local _pids=()
+  local _count_total=0
+  local _fontshare_file=$(_temp file .json)
+  local _fontshare_records=$(_temp file .txt)
+  local _google_file=$(_temp file .json)
+  local _homebrew_file=$(_temp file .html)
+  local _max_offset=0
+  local _page_file=
   local _page_files=()
-  local _page_records_files=()
   local _page_index=0
+  local _page_offset=0
+  local _page_records=
+  local _page_records_files=()
   local _pid=
+  local _pids=()
 
   printf "Searching catalogs...\\n" 1>&2
 
