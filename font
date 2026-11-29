@@ -549,8 +549,8 @@ _MANIFEST_DIR="${FONT_MANIFEST_DIR:-${XDG_DATA_HOME:-${HOME}/.local/share}/font}
 # Description:
 #   Print the manifest file path for a given font source and font slug.
 _font_manifest_path() {
-  local _source="${1}"
   local _font="${2}"
+  local _source="${1}"
 
   printf "%s/%s/%s\n" "${_MANIFEST_DIR}" "${_source}" "${_font}"
 }
