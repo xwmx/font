@@ -3218,8 +3218,12 @@ list() {
     if [[ -n "${_found_paths}" ]] && [[ -n "${_recorded}" ]]
     then
       _found_paths="$(
-        printf "%s\\n" "${_found_paths}" |
-          { grep -v -x -F -f <(printf "%s\\n" "${_recorded}") || :; }
+        printf              \
+          "%s\\n"           \
+          "${_found_paths}" \
+          | {
+            grep -v -x -F -f <(printf "%s\\n" "${_recorded}") || :
+          }
       )"
     fi
 
