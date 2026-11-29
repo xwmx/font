@@ -3623,7 +3623,9 @@ uninstall() {
   if [[ -z "${_source:-}" ]] ||
      [[ -z "${_font:-}"   ]]
   then
-    _exit_1 printf "Usage: %s uninstall ( <source> <font> | <url> | --source <source> --font <font> | --url <url> )\\n" "${_ME}"
+    help "uninstall"
+
+    return 1
   fi
 
   local _manifest_file=
