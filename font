@@ -2602,155 +2602,6 @@ _launch() {
   return 0
 }
 
-# _open_in_browser()
-#
-# Usage:
-#   _open_in_browser <url>
-#
-# Exit / Error Status:
-#   0 (success, true)  If a program was started to open <url>.
-#   1 (error,  false)  If no way to open <url> was found or all of them failed.
-#
-# Description:
-#   Open <url> with the default graphical browser, or the default handler for
-#   a `file://` URL. The first available method for the environment is used:
-#
-#   - `$BROWSER`, a colon-separated list of commands, where `%s` is replaced
-#     with the URL or, without `%s`, the URL is appended.
-#   - macOS:              `open`
-#   - Cygwin, MSYS, Git Bash:  `cygstart`, PowerShell, `cmd.exe`
-#   - WSL:                `wslview`, PowerShell, `cmd.exe`
-#   - Termux:             `termux-open-url`
-#   - Linux, BSD, other:  `xdg-open`, `gio open`, and similar launchers, then
-#                         well-known browsers, when a display is available.
-#
-#   NOTE: This program defines an `open` subcommand function, which shadows
-#   macOS's `open` for the rest of the script, so it's always called with
-#   `command open`. On Debian-based systems `open` is `openvt`, which is
-#   another reason it's only used on macOS.
-_open_in_browser() {
-  local _target="${1}"
-  local _quote="'"
-  local _escaped="${_target//${_quote}/${_quote}${_quote}}"
-  local _entries=()
-  local _entry=
-  local _first=
-  local _name=
-  local _release=
-
-  _release="$(uname -r 2>/dev/null | tr '[:upper:]' '[:lower:]')"
-
-  # $BROWSER ------------------------------------------------------------------
-
-  if [[ -n "${BROWSER:-}" ]]
-  then
-    IFS=':' read -r -a _entries <<< "${BROWSER}"
-
-    for _entry in "${_entries[@]:-}"
-    do
-      [[ -n "${_entry}" ]] || continue
-
-      IFS=' ' read -r _first _ <<< "${_entry}"
-
-      if [[ "${_first}" == */* ]]
-      then
-        [[ -x "${_first}" ]] || continue
-      else
-        _command_exists "${_first}" || continue
-      fi
-
-      if [[ "${_entry}" == *%s* ]]
-      then
-        _entry="${_entry//%s/\"\$1\"}"
-      else
-        _entry="${_entry} \"\$1\""
-      fi
-
-      _launch sh -c "${_entry}" _ "${_target}" && return 0
-    done
-  fi
-
-  # Platform ------------------------------------------------------------------
-
-  case "${_OS}" in
-    Darwin)
-      _launch command open "${_target}" && return 0
-      ;;
-    CYGWIN*|MSYS*|MINGW*)
-      if _command_exists cygstart
-      then
-        _launch cygstart "${_target}" && return 0
-      fi
-
-      if _command_exists powershell.exe
-      then
-        _launch powershell.exe -NoProfile -Command \
-          "Start-Process '${_escaped}'" && return 0
-      fi
-
-      if _command_exists cmd.exe
-      then
-        MSYS2_ARG_CONV_EXCL='*' \
-          _launch cmd.exe /c start "" "${_target}" && return 0
-      fi
-      ;;
-    *)
-      # Windows Subsystem for Linux. Prefer the Windows browser.
-      if [[ -n "${WSL_DISTRO_NAME:-}"   ]] ||
-         [[ "${_release}" == *microsoft* ]] ||
-         [[ "${_release}" == *wsl*       ]]
-      then
-        if _command_exists wslview
-        then
-          _launch wslview "${_target}" && return 0
-        fi
-
-        if _command_exists powershell.exe
-        then
-          _launch powershell.exe -NoProfile -Command \
-            "Start-Process '${_escaped}'" && return 0
-        fi
-
-        if _command_exists cmd.exe
-        then
-          _launch cmd.exe /c start "" "${_target}" && return 0
-        fi
-      fi
-
-      # Termux on Android.
-      if _command_exists termux-open-url
-      then
-        _launch termux-open-url "${_target}" && return 0
-      fi
-
-      # Linux, BSD, and others need a display to show a graphical browser.
-      if [[ -z "${DISPLAY:-}"         ]] &&
-         [[ -z "${WAYLAND_DISPLAY:-}" ]]
-      then
-        _warn printf "No graphical display detected.\\n"
-
-        return 1
-      fi
-
-      for _name in                                                            \
-        xdg-open gio gnome-open kde-open5 kde-open exo-open                   \
-        sensible-browser x-www-browser                                        \
-        firefox google-chrome google-chrome-stable chromium chromium-browser  \
-        brave-browser microsoft-edge epiphany
-      do
-        _command_exists "${_name}" || continue
-
-        case "${_name}" in
-          gio)  _launch gio open "${_target}"     && return 0 ;;
-          *)    _launch "${_name}" "${_target}"   && return 0 ;;
-        esac
-      done
-      ;;
-  esac
-
-  return 1
-}
-
 describe "open" <<HEREDOC
 Usage:
   ${_ME} open <font-or-url>
@@ -2801,6 +2652,156 @@ Examples:
 HEREDOC
 open() {
   _debug printf "open()\\n"
+
+  # _open_in_browser()
+  #
+  # Usage:
+  #   _open_in_browser <url>
+  #
+  # Exit / Error Status:
+  #   0 (success, true)  If a program was started to open <url>.
+  #   1 (error,  false)  If no way to open <url> was found or all of them failed.
+  #
+  # Description:
+  #   Open <url> with the default graphical browser, or the default handler for
+  #   a `file://` URL. The first available method for the environment is used:
+  #
+  #   - `$BROWSER`, a colon-separated list of commands, where `%s` is replaced
+  #     with the URL or, without `%s`, the URL is appended.
+  #   - macOS:              `open`
+  #   - Cygwin, MSYS, Git Bash:  `cygstart`, PowerShell, `cmd.exe`
+  #   - WSL:                `wslview`, PowerShell, `cmd.exe`
+  #   - Termux:             `termux-open-url`
+  #   - Linux, BSD, other:  `xdg-open`, `gio open`, and similar launchers, then
+  #                         well-known browsers, when a display is available.
+  #
+  #   NOTE: This program defines an `open` subcommand function, which shadows
+  #   macOS's `open` for the rest of the script, so it's always called with
+  #   `command open`. On Debian-based systems `open` is `openvt`, which is
+  #   another reason it's only used on macOS.
+  _open_in_browser() {
+    local _entries=()
+    local _entry=
+    local _first=
+    local _name=
+    local _quote="'"
+    local _target="${1:-}"
+
+    local _release=
+    _release="$(uname -r 2>/dev/null | tr '[:upper:]' '[:lower:]')"
+
+
+    local _escaped="${_target//${_quote}/${_quote}${_quote}}"
+    # $BROWSER ----------------------------------------------------------------
+
+    if [[ -n "${BROWSER:-}" ]]
+    then
+      IFS=':' read -r -a _entries <<< "${BROWSER}"
+
+      for _entry in "${_entries[@]:-}"
+      do
+        [[ -n "${_entry}" ]] || continue
+
+        IFS=' ' read -r _first _ <<< "${_entry}"
+
+        if [[ "${_first}" == */* ]]
+        then
+          [[ -x "${_first}" ]] || continue
+        else
+          _command_exists "${_first}" || continue
+        fi
+
+        if [[ "${_entry}" == *%s* ]]
+        then
+          _entry="${_entry//%s/\"\$1\"}"
+        else
+          _entry="${_entry} \"\$1\""
+        fi
+
+        _launch sh -c "${_entry}" _ "${_target}" && return 0
+      done
+    fi
+
+    # Platform ----------------------------------------------------------------
+
+    case "${_OS}" in
+      Darwin)
+        _launch command open "${_target}" && return 0
+        ;;
+      CYGWIN*|MSYS*|MINGW*)
+        if _command_exists cygstart
+        then
+          _launch cygstart "${_target}" && return 0
+        fi
+
+        if _command_exists powershell.exe
+        then
+          _launch powershell.exe -NoProfile -Command \
+            "Start-Process '${_escaped}'" && return 0
+        fi
+
+        if _command_exists cmd.exe
+        then
+          MSYS2_ARG_CONV_EXCL='*' \
+            _launch cmd.exe /c start "" "${_target}" && return 0
+        fi
+        ;;
+      *)
+        # Windows Subsystem for Linux. Prefer the Windows browser.
+        if [[ -n "${WSL_DISTRO_NAME:-}"   ]] ||
+           [[ "${_release}" == *microsoft* ]] ||
+           [[ "${_release}" == *wsl*       ]]
+        then
+          if _command_exists wslview
+          then
+            _launch wslview "${_target}" && return 0
+          fi
+
+          if _command_exists powershell.exe
+          then
+            _launch powershell.exe -NoProfile -Command \
+              "Start-Process '${_escaped}'" && return 0
+          fi
+
+          if _command_exists cmd.exe
+          then
+            _launch cmd.exe /c start "" "${_target}" && return 0
+          fi
+        fi
+
+        # Termux on Android.
+        if _command_exists termux-open-url
+        then
+          _launch termux-open-url "${_target}" && return 0
+        fi
+
+        # Linux, BSD, and others need a display to show a graphical browser.
+        if [[ -z "${DISPLAY:-}"         ]] &&
+           [[ -z "${WAYLAND_DISPLAY:-}" ]]
+        then
+          _warn printf "No graphical display detected.\\n"
+
+          return 1
+        fi
+
+        for _name in                                                            \
+          xdg-open gio gnome-open kde-open5 kde-open exo-open                   \
+          sensible-browser x-www-browser                                        \
+          firefox google-chrome google-chrome-stable chromium chromium-browser  \
+          brave-browser microsoft-edge epiphany
+        do
+          _command_exists "${_name}" || continue
+
+          case "${_name}" in
+            gio)  _launch gio open "${_target}"     && return 0 ;;
+            *)    _launch "${_name}" "${_target}"   && return 0 ;;
+          esac
+        done
+        ;;
+    esac
+
+    return 1
+  }
 
   local _font=
   local _line=
