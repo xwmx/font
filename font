@@ -855,7 +855,7 @@ HEREDOC
 #   Refresh the fontconfig cache for `$_FONT_DIR` on systems that use it.
 #   Does nothing on macOS or when `fc-cache` isn't available.
 _refresh_font_cache() {
-  if [[ "${_OS}" != "Darwin" ]] && _command_exists fc-cache
+  if [[ "${_OS}" != "Darwin" ]] && _command_exists "fc-cache"
   then
     _debug printf "Refreshing font cache for %s\\n" "${_FONT_DIR}"
 
@@ -2404,7 +2404,10 @@ show() {
       return 0
       ;;
     fontshare|google|homebrew)
-      _command_exists curl || _exit_1 printf "Required command not found: curl\\n"
+      if ! _command_exists "curl"
+      then
+        _exit_1 printf "Required command not found: curl\\n"
+      fi
       ;;
     url)
       _url="${_url:-${_font}}"
@@ -2412,7 +2415,9 @@ show() {
       _download_url="${_url}"
       ;;
     *)
-      _exit_1 printf "Font not found locally or in supported catalogs: %s\\n" "${_font}"
+      _exit_1 printf                                              \
+        "Font not found locally or in supported catalogs: %s\\n"  \
+        "${_font}"
       ;;
   esac
 
@@ -2542,7 +2547,7 @@ show() {
 
   if [[ "${_source}" == homebrew ]]
   then
-    if _command_exists brew && brew list --cask "${_font}" >/dev/null 2>&1
+    if _command_exists "brew" && brew list --cask "${_font}" >/dev/null 2>&1
     then
       printf "Installed: yes (Homebrew)\\n"
     else
@@ -2763,7 +2768,7 @@ open() {
           && return 0
         ;;
       CYGWIN*|MSYS*|MINGW*)
-        if _command_exists cygstart
+        if _command_exists "cygstart"
         then
           _open_launch            \
             cygstart "${_target}" \
@@ -3651,7 +3656,7 @@ uninstall() {
 
   if [[ "${_source}" == "homebrew" ]]
   then
-    _command_exists brew ||
+    _command_exists "brew" ||
       _exit_1 printf "Required command not found: brew\\n"
 
     if ! brew list --cask "${_font}" >/dev/null 2>&1
