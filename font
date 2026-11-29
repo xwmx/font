@@ -2589,49 +2589,6 @@ show() {
 
 # ----------------------------------------------------------------------- open
 
-# _launch()
-#
-# Usage:
-#   _launch <command> [<argument>...]
-#
-# Exit / Error Status:
-#   0 (success, true)  If the command exited successfully, or is still running
-#                      after a short wait.
-#   1 (error,  false)  If the command exited with an error right away.
-#
-# Description:
-#   Start a command in the background, detached from the terminal's input and
-#   output. Launchers like `xdg-open` return quickly and report failures, while
-#   browsers started directly can stay running for as long as they're open, so
-#   a command that is still running after a short wait is treated as a success
-#   and left running instead of blocking this program.
-_launch() {
-  local _pid=
-  local _i=
-
-  "${@}" </dev/null >/dev/null 2>&1 &
-  _pid=$!
-
-  for _i in 1 2 3 4 5
-  do
-    if ! kill -0 "${_pid}" 2>/dev/null
-    then
-      if wait "${_pid}"
-      then
-        return 0
-      else
-        return 1
-      fi
-    fi
-
-    sleep 0.2 2>/dev/null || sleep 1
-  done
-
-  disown "${_pid}" 2>/dev/null || :
-
-  return 0
-}
-
 describe "open" <<HEREDOC
 Usage:
   ${_ME} open <font-or-url>
@@ -2682,6 +2639,49 @@ Examples:
 HEREDOC
 open() {
   _debug printf "open()\\n"
+
+  # _open_launch()
+  #
+  # Usage:
+  #   _open_launch <command> [<argument>...]
+  #
+  # Exit / Error Status:
+  #   0 (success, true)  If the command exited successfully, or is still running
+  #                      after a short wait.
+  #   1 (error,  false)  If the command exited with an error right away.
+  #
+  # Description:
+  #   Start a command in the background, detached from the terminal's input and
+  #   output. Launchers like `xdg-open` return quickly and report failures, while
+  #   browsers started directly can stay running for as long as they're open, so
+  #   a command that is still running after a short wait is treated as a success
+  #   and left running instead of blocking this program.
+  _open_launch() {
+    local _pid=
+    local _i=
+
+    "${@}" </dev/null >/dev/null 2>&1 &
+    _pid=$!
+
+    for _i in 1 2 3 4 5
+    do
+      if ! kill -0 "${_pid}" 2>/dev/null
+      then
+        if wait "${_pid}"
+        then
+          return 0
+        else
+          return 1
+        fi
+      fi
+
+      sleep 0.2 2>/dev/null || sleep 1
+    done
+
+    disown "${_pid}" 2>/dev/null || :
+
+    return 0
+  }
 
   # _open_in_browser()
   #
@@ -2748,7 +2748,9 @@ open() {
           _entry="${_entry} \"\$1\""
         fi
 
-        _launch sh -c "${_entry}" _ "${_target}" && return 0
+        _open_launch                        \
+          sh -c "${_entry}" _ "${_target}"  \
+          && return 0
       done
     fi
 
@@ -2756,53 +2758,63 @@ open() {
 
     case "${_OS}" in
       Darwin)
-        _launch command open "${_target}" && return 0
+        _open_launch                \
+          command open "${_target}" \
+          && return 0
         ;;
       CYGWIN*|MSYS*|MINGW*)
         if _command_exists cygstart
         then
-          _launch cygstart "${_target}" && return 0
+          _open_launch            \
+            cygstart "${_target}" \
+            && return 0
         fi
 
-        if _command_exists powershell.exe
+        if _command_exists "powershell.exe"
         then
-          _launch powershell.exe -NoProfile -Command \
-            "Start-Process '${_escaped}'" && return 0
+          _open_launch                                                        \
+            powershell.exe -NoProfile -Command  "Start-Process '${_escaped}'" \
+            && return 0
         fi
 
-        if _command_exists cmd.exe
+        if _command_exists "cmd.exe"
         then
-          MSYS2_ARG_CONV_EXCL='*' \
-            _launch cmd.exe /c start "" "${_target}" && return 0
+          MSYS2_ARG_CONV_EXCL='*'     \
+            _open_launch cmd.exe      \
+            /c start "" "${_target}"  \
+            && return 0
         fi
         ;;
       *)
         # Windows Subsystem for Linux. Prefer the Windows browser.
-        if [[ -n "${WSL_DISTRO_NAME:-}"   ]] ||
-           [[ "${_release}" == *microsoft* ]] ||
-           [[ "${_release}" == *wsl*       ]]
+        if [[ -n "${WSL_DISTRO_NAME:-}"     ]] ||
+           [[ "${_release}" == *microsoft*  ]] ||
+           [[ "${_release}" == *wsl*        ]]
         then
-          if _command_exists wslview
+          if _command_exists "wslview"
           then
-            _launch wslview "${_target}" && return 0
+            _open_launch            \
+              wslview "${_target}"  \
+              && return 0
           fi
 
-          if _command_exists powershell.exe
+          if _command_exists "powershell.exe"
           then
-            _launch powershell.exe -NoProfile -Command \
-              "Start-Process '${_escaped}'" && return 0
+            _open_launch                                                        \
+              powershell.exe -NoProfile -Command  "Start-Process '${_escaped}'" \
+              && return 0
           fi
 
-          if _command_exists cmd.exe
+          if _command_exists "cmd.exe"
           then
-            _launch cmd.exe /c start "" "${_target}" && return 0
+            _open_launch cmd.exe /c start "" "${_target}" && return 0
           fi
         fi
 
         # Termux on Android.
-        if _command_exists termux-open-url
+        if _command_exists "termux-open-url"
         then
-          _launch termux-open-url "${_target}" && return 0
+          _open_launch termux-open-url "${_target}" && return 0
         fi
 
         # Linux, BSD, and others need a display to show a graphical browser.
@@ -2814,17 +2826,41 @@ open() {
           return 1
         fi
 
-        for _name in                                                            \
-          xdg-open gio gnome-open kde-open5 kde-open exo-open                   \
-          sensible-browser x-www-browser                                        \
-          firefox google-chrome google-chrome-stable chromium chromium-browser  \
-          brave-browser microsoft-edge epiphany
-        do
-          _command_exists "${_name}" || continue
+        local _url_opening_commands=(
+          "brave-browser"
+          "chromium"
+          "chromium-browser"
+          "epiphany"
+          "exo-open"
+          "firefox"
+          "gio"
+          "gnome-open"
+          "google-chrome"
+          "google-chrome-stable"
+          "kde-open5"
+          "kde-open"
+          "microsoft-edge"
+          "sensible-browser"
+          "x-www-browser"
+          "xdg-open"
+        )
 
-          case "${_name}" in
-            gio)  _launch gio open "${_target}"     && return 0 ;;
-            *)    _launch "${_name}" "${_target}"   && return 0 ;;
+        local __name=
+        for   __name in ${_url_opening_browser[@]}
+
+        do
+          _command_exists "${__name}" || continue
+
+          case "${__name}" in
+            gio)
+              _open_launch                \
+                gio open "${_target}"     \
+                && return 0
+              ;;
+            *)
+              _open_launch                \
+                "${__name}" "${_target}"  \
+                && return 0 ;;
           esac
         done
         ;;
