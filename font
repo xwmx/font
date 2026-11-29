@@ -3107,11 +3107,11 @@ list() {
     printf "%s\\n" "${1:-}" | grep -q -E -i -e "${_query:-.}"
   }
 
-  local _query=
-  local _source_filter=
   local _found=0
   local _manifest_file=
   local _no_source=0
+  local _query=
+  local _source_filter=
   local _system_dirs=()
   local _system_output=
   local _with_source=0
