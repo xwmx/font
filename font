@@ -1624,7 +1624,9 @@ install() {
         :
         ;;
       *)
-        _exit_1 printf "Unsupported URL: %s\\nExpected a fontshare, google, or homebrew page, or a link to a .zip, .ttf, or .otf file.\\n" "${_url}"
+        _exit_1 printf                                                                                                        \
+          "Unsupported URL: %s\\nExpected a fontshare, google, or homebrew page, or a link to a .zip, .ttf, or .otf file.\\n" \
+          "${_url}"
         ;;
     esac
 
@@ -1636,7 +1638,9 @@ install() {
 
       if [[ "${_local_path}" != /* ]]
       then
-        _exit_1 printf "Unsupported file URL: %s\\nUse an absolute path, like file:///path/to/Example.zip\\n" "${_url}"
+        _exit_1 printf                                                                            \
+          "Unsupported file URL: %s\\nUse an absolute path, like file:///path/to/Example.zip\\n"  \
+          "${_url}"
       fi
 
       if [[ ! -f "${_local_path}" ]]
