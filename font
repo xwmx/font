@@ -3455,12 +3455,14 @@ status() {
   if [[ -z "${_source:-}" ]] ||
      [[ -z "${_font:-}"   ]]
   then
-    _exit_1 printf "Usage: %s status ( <source> <font> | <url> | --source <source> --font <font> | --url <url> )\\n" "${_ME}"
+    help "status"
+
+    return 1
   fi
 
   if [[ "${_source}" == "homebrew" ]]
   then
-    if _command_exists brew && brew list --cask "${_font}" >/dev/null 2>&1
+    if _command_exists "brew" && brew list --cask "${_font}" >/dev/null 2>&1
     then
       printf "Installed: '%s' (%s)\\n" "${_font}" "${_source}"
 
@@ -3604,7 +3606,8 @@ uninstall() {
       _exit_1 printf "Invalid URL: %s\\n" "${_url}"
     fi
 
-    if [[ -n "${_source}" ]] || [[ -n "${_font}" ]]
+    if [[ -n "${_source}" ]] ||
+       [[ -n "${_font}"   ]]
     then
       _exit_1 printf "A URL can't be combined with a source or font.\\n"
     fi
@@ -3649,7 +3652,7 @@ uninstall() {
     rm -f "${_manifest_file}"
     rmdir "$(dirname "${_manifest_file}")" 2>/dev/null || true
 
-    printf "Removed '%s' (%s)\n" "${_font}" "${_source}"
+    printf "Removed '%s' (%s)\\n" "${_font}" "${_source}"
     return 0
   fi
 
