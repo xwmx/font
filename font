@@ -1789,14 +1789,14 @@ install() {
     return 1
   fi
 
-  local _required_commands=(curl unzip)
+  local _required_commands=("curl" "unzip")
 
   if [[ "${_source}" == "homebrew" ]]
   then
-    _required_commands=(brew)
+    _required_commands=("brew")
   elif [[ "${_font_url}" == file://* ]]
   then
-    _required_commands=(unzip)
+    _required_commands=("unzip")
   fi
 
   local __command=
@@ -2657,8 +2657,8 @@ open() {
   #   a command that is still running after a short wait is treated as a success
   #   and left running instead of blocking this program.
   _open_launch() {
-    local _pid=
     local _i=
+    local _pid=
 
     "${@}" </dev/null >/dev/null 2>&1 &
     _pid=$!
@@ -3288,6 +3288,7 @@ list() {
      _command_exists "brew"
   then
     local _cask=
+
     while IFS= read -r _cask
     do
       if [[ -n "${_cask}" ]]
@@ -3301,8 +3302,8 @@ list() {
   do
     [[ -n "${_entry}" ]] || continue
 
-    if [[ -n "${_source_filter}" ]] &&
-       [[ "${_entry}" != "${_source_filter} "* ]]
+    if [[ -n "${_source_filter}"                ]] &&
+       [[ "${_entry}" != "${_source_filter} "*  ]]
     then
       continue
     fi
