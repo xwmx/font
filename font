@@ -3339,15 +3339,23 @@ list() {
   if ((${#_system_dirs[@]}))
   then
     _system_output="$(
-      { find "${_system_dirs[@]}" \( -type f -o -type l \) \( \
-          -iname "*.otf" -o -iname "*.ttf"                    \
-          -o -iname "*.ttc" -o -iname "*.otc"                 \
-          -o -iname "*.dfont"                                 \
-        \) -print 2>/dev/null || :; }                         \
-        | sed -e 's|.*/||'                                    \
-        | sort -u                                             \
-        | { grep -E -i -e "${_query:-.}" || :; }              \
-        | sed -e 's/^/  /'
+      {
+        find "${_system_dirs[@]}"               \
+          \( -type f -o -type l \)              \
+          \(                                    \
+            -iname "*.otf"                      \
+            -o -iname "*.ttf"                   \
+            -o -iname "*.ttc"                   \
+            -o -iname "*.otc"                   \
+            -o -iname "*.dfont"                 \
+          \)                                    \
+          -print                                \
+          2>/dev/null || :
+      }                                         \
+      | sed -e 's|.*/||'                        \
+      | sort -u                                 \
+      | { grep -E -i -e "${_query:-.}" || :; }  \
+      | sed -e 's/^/  /'
     )"
   fi
 
