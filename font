@@ -1901,23 +1901,46 @@ search() {
   # Apply the expression and print the common result format for one source.
   _show_matches() {
     local _show_source="${1}"
+
     : > "${_matches_file}"
+
     grep -E -i -e "${_query}" "${_records_file}" > "${_matches_file}" || :
+
     printf "%s:\n" "${_show_source}"
+
     if [[ ! -s "${_matches_file}" ]]
     then
       printf "  (no matches)\n"
+
       return 0
     fi
+
     while IFS=$'\t' read -r _name _identifier _page_url
     do
       [[ -n "${_name}" ]] || continue
+
       case "${_show_source}" in
-        Homebrew) _command="${_ME} install homebrew ${_identifier}" ;;
-        Fontshare) _command="${_ME} install fontshare ${_identifier}" ;;
-        Google) printf -v _command '%s install google %q' "${_ME}" "${_identifier}" ;;
+        Homebrew)
+          _command="${_ME} install homebrew ${_identifier}"
+          ;;
+        Fontshare)
+          _command="${_ME} install fontshare ${_identifier}"
+          ;;
+        Google)
+          printf                    \
+            -v _command             \
+            "%s install google %q"  \
+            "${_ME}"                \
+            "${_identifier}"
+          ;;
       esac
-      printf "  %s\n    %s\n    %s\n" "${_name}" "${_command}" "${_page_url}"
+
+      printf                        \
+        "  %s\\n    %s\\n    %s\\n" \
+        "${_name}"                  \
+        "${_command}"               \
+        "${_page_url}"
+
       _total=$((_total + 1))
     done < "${_matches_file}"
   }
