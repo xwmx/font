@@ -143,7 +143,7 @@ _VERSION="0.6.0"
 # The subcommand to be run by default, when no subcommand name is specified.
 # If the environment has an existing $DEFAULT_SUBCOMMAND set, then that value
 # is used.
-DEFAULT_SUBCOMMAND="${DEFAULT_SUBCOMMAND:-help}"
+DEFAULT_SUBCOMMAND="${DEFAULT_SUBCOMMAND:-home}"
 
 ###############################################################################
 # Debug
@@ -1203,6 +1203,74 @@ _main() {
 ###############################################################################
 # Default Subcommands
 ###############################################################################
+
+# home ########################################################################
+
+describe "home" <<HEREDOC
+Usage:
+  ${_ME} [home]
+
+Description:
+  Display the font home view.
+HEREDOC
+home() {
+  local _installed_output=
+  local _installed_fonts=()
+  local _line=
+  local _count=0
+
+  # Use the existing local installed-font listing, excluding untracked system
+  # fonts. This avoids any catalog or network lookups.
+  _installed_output="$(list --source)"
+
+  while IFS= read -r _line
+  do
+    case "${_line}" in
+      "  "*)
+        _line="${_line#  }"
+        [[ -n "${_line}" && "${_line}" != "(none)" && "${_line}" != "(no matches)" ]] || continue
+        _installed_fonts+=("${_line}")
+        ;;
+    esac
+  done <<< "${_installed_output}"
+
+  _count=${#_installed_fonts[@]}
+
+  # printf "\n%s\n\n" "${_ME}"
+
+  printf "%s installed font%s\n\n" "${_count}" "$([[ ${_count} -eq 1 ]] && printf '' || printf 's')"
+
+  if ((_count))
+  then
+    printf "Installed\n"
+    local _shown=0
+    local _font=
+    for _font in "${_installed_fonts[@]}"
+    do
+      printf "  %s\n" "${_font}"
+      _shown=$((_shown + 1))
+      ((_shown >= 5)) && break
+    done
+    if ((_count > _shown))
+    then
+      printf "  … %s more\n" "$((_count - _shown))"
+    fi
+    printf "\n"
+  else
+    printf "No fonts installed with %s yet.\n\n" "${_ME}"
+  fi
+
+  cat <<HEREDOC
+Commands
+  search <query>    Find fonts
+  install <font>    Install a font
+  show <font>       Inspect a font
+  list              Browse installed fonts
+  status <font>     Check installation
+
+Run '${_ME} help' for all commands.
+HEREDOC
+}
 
 # help ########################################################################
 
