@@ -134,6 +134,19 @@ sudo dnf install curl unzip fontconfig
 sudo pacman -S curl unzip fontconfig
 ```
 
+The `open` subcommand needs a way to launch a graphical web browser, and uses the same tools as `show` to look up fonts. It uses the launcher that fits the environment, such as `open` on macOS, `xdg-open` on Linux, or `wslview` on Windows Subsystem for Linux. See [Browser Launchers](#browser-launchers).
+
+```bash
+# Ubuntu / Debian
+sudo apt install xdg-utils
+
+# Fedora
+sudo dnf install xdg-utils
+
+# Arch Linux
+sudo pacman -S xdg-utils
+```
+
 The `homebrew` source works differently. It requires [Homebrew](http://brew.sh/) instead of `curl` and `unzip`, and is only available on macOS. See [Homebrew Casks](#homebrew-casks-macos).
 
 ### Font Directory
@@ -160,6 +173,7 @@ sudo FONT_DIR=/usr/local/share/fonts font install fontshare satoshi
 <div align="center">
   <a href="#install"><code>install</code></a>&nbsp;·
   <a href="#list"><code>list</code></a>&nbsp;·
+  <a href="#open"><code>open</code></a>&nbsp;·
   <a href="#search"><code>search</code></a>&nbsp;·
   <a href="#show"><code>show</code></a>&nbsp;·
   <a href="#uninstall"><code>uninstall</code></a>&nbsp;·
@@ -248,7 +262,7 @@ Instead of downloading and copying files itself, `font` runs `brew install --cas
 
 <p><sup><a href="#installing">↑</a></sup></p>
 
-Instead of a source and font name, `font install` accepts a URL. `font status`, `font uninstall`, and `font show` accept the same URL forms, so a URL identifies the same font across these commands. These URLs are recognized:
+Instead of a source and font name, `font install` accepts a URL. `font status`, `font uninstall`, `font show`, and `font open` accept the same URL forms, so a URL identifies the same font across these commands. These URLs are recognized:
 
 | URL                    | Example                                         | Source      | Font             |
 |:-----------------------|:------------------------------------------------|:------------|:-----------------|
@@ -296,7 +310,7 @@ Some things to keep in mind:
 
 - A URL that isn't recognized, or a direct link to any other type of file, is rejected with an error.
 - Two links with the same file name, including `file://` URLs, share one record, so the second install replaces the first.
-- `font install url Example` does not work, since the link itself is needed to download or copy the file. Use the URL. `font status`, `font uninstall`, and `font show` can use either form.
+- `font install url Example` does not work, since the link itself is needed to download or copy the file. Use the URL. `font status`, `font uninstall`, `font show`, and `font open` can use either form.
 
 ##### Local Files
 
@@ -426,6 +440,74 @@ On Linux:
 
 `.otf`, `.ttf`, `.ttc`, `.otc`, and `.dfont` files are included.
 
+### `open`
+
+<p>
+  <sup>
+    <a href="#usage">↑</a> ·
+    <a href="#font-open"><code>font open</code></a>
+  </sup>
+</p>
+
+`font open` opens a font's page in your default web browser, so you can see specimens and details before installing. A font can be identified by name or identifier, with or without a source, or by a URL:
+
+```bash
+font open satoshi
+font open google "Open Sans"
+font open fontshare "General Sans"
+font open homebrew font-fira-code
+font open https://fonts.google.com/specimen/Montserrat
+```
+
+```
+> font open google "Open Sans"
+Opening https://fonts.google.com/specimen/Open%20Sans
+```
+
+Fonts are looked up the same way as with [`font show`](#show), so the two commands always agree, and the page that `font show` reports as the font page is the one that opens. Without a source, the name is checked against installed fonts first, then Homebrew, Fontshare, and Google Fonts. Names are case-insensitive, so `font open "open sans"` opens the same page as `font open google "Open Sans"`. Looking up a name requires an internet connection. If the font can't be found, `font open` exits with status `1`. The [`--source`, `--font`, and `--url` options](#using-options) can be used instead of arguments.
+
+A [URL](#installing-from-urls) can be used in place of a source and font. No lookup is needed for a URL, which is opened as given, with one exception: Fontshare and Google Fonts download links open the font's page, since opening them would start a download:
+
+```
+> font open "https://fonts.google.com/download?family=Open+Sans"
+Opening https://fonts.google.com/specimen/Open%20Sans
+```
+
+Other links, such as a direct link to a `.zip` file, are opened as given, so the browser decides what to do with them.
+
+An installed font file, identified by its file name or path, is opened with the system's default handler for the file instead of a web page, which is Font Book on macOS.
+
+To print the URL without opening anything, which is useful in scripts, use `--print`:
+
+```
+> font open --print google "Open Sans"
+https://fonts.google.com/specimen/Open%20Sans
+```
+
+#### Browser Launchers
+
+<p><sup><a href="#open">↑</a></sup></p>
+
+`font open` uses the first launcher that works for the environment:
+
+| Environment                      | Launcher                                                                  |
+|:---------------------------------|:--------------------------------------------------------------------------|
+| macOS                            | `open`                                                                    |
+| Windows Subsystem for Linux      | `wslview`, then PowerShell, then `cmd.exe`, so the Windows browser opens  |
+| Cygwin, MSYS, Git Bash           | `cygstart`, then PowerShell, then `cmd.exe`                               |
+| Termux                           | `termux-open-url`                                                         |
+| Linux, BSD, and others           | `xdg-open`, `gio open`, `gnome-open`, `kde-open`, `exo-open`, `sensible-browser`, `x-www-browser`, then well-known browsers such as `firefox`, `google-chrome`, `chromium`, `brave-browser`, `microsoft-edge`, and `epiphany` |
+
+Linux and BSD need a graphical display, so when neither `$DISPLAY` nor `$WAYLAND_DISPLAY` is set, such as over SSH, `font open` prints the URL with an error and exits with status `1` so it can be opened elsewhere. If no launcher is available, or all of them fail, the URL is printed with an error in the same way.
+
+To use a specific browser, set the `BROWSER` environment variable to a colon-separated list of commands. These are tried first, in every environment. A `%s` in a command is replaced with the URL, and without one the URL is added as the last argument:
+
+```bash
+BROWSER="firefox %s" font open satoshi
+BROWSER="open -a 'Google Chrome' %s" font open satoshi
+BROWSER="chromium:firefox" font open satoshi
+```
+
 ### `search`
 
 <p>
@@ -497,6 +579,8 @@ font show homebrew font-fira-code
 A [URL](#installing-from-urls) can be used in place of a source and font, as in `font show https://fonts.google.com/specimen/Montserrat`.
 
 The font is looked up in its source's catalog, so `font show` requires an internet connection. If the font can't be found, `font show` exits with status `1`. The [`--source`, `--font`, and `--url` options](#using-options) can be used instead of arguments.
+
+To view the font's page in a browser, use [`font open`](#open).
 
 ### `uninstall`
 
@@ -576,11 +660,12 @@ Installed: 'font-fira-code' (homebrew)
     <a href="#font-install"><code>font install</code></a>,
     <a href="#font-status"><code>font status</code></a>,
     <a href="#font-uninstall"><code>font uninstall</code></a>,
-    <a href="#font-show"><code>font show</code></a>
+    <a href="#font-show"><code>font show</code></a>,
+    <a href="#font-open"><code>font open</code></a>
   </sup>
 </p>
 
-`font install`, `font status`, `font uninstall`, and `font show` identify a font with a source and font name, or with a URL. Each of these can also be given as an option with a value:
+`font install`, `font status`, `font uninstall`, `font show`, and `font open` identify a font with a source and font name, or with a URL. Each of these can also be given as an option with a value:
 
 | Option              | Same as                                    |
 |:--------------------|:-------------------------------------------|
@@ -654,6 +739,7 @@ font help <subcommand name>
   <a href="#font-help">(default) / help</a> •
   <a href="#font-install">install</a> •
   <a href="#font-list">list</a> •
+  <a href="#font-open">open</a> •
   <a href="#font-search">search</a> •
   <a href="#font-show">show</a> •
   <a href="#font-status">status</a> •
@@ -685,6 +771,7 @@ Description:
 [Installing from URLs](#installing-from-urls),
 [Using Options](#using-options),
 [`font list`](#font-list),
+[`font open`](#font-open),
 [`font search`](#font-search),
 [`font status`](#font-status),
 [`font uninstall`](#font-uninstall)
@@ -788,12 +875,79 @@ Exit status:
       with --no-source.
 ```
 
+### `font open`
+
+[↑](#subcommands) · See also:
+[`open`](#open),
+[Browser Launchers](#browser-launchers),
+[Installing from URLs](#installing-from-urls),
+[Using Options](#using-options),
+[`font install`](#font-install),
+[`font search`](#font-search),
+[`font show`](#font-show)
+
+```
+Usage:
+  font open <font-or-url>
+  font open <source> <font>
+  font open [--print] [--source <source>] [--font <font>] [--url <url>]
+
+Options:
+  --font <font>      The font to open, by name or identifier.
+  --print            Print the URL instead of opening it.
+  --source <source>  The source the font is available from.
+  --url <url>        A font page URL or direct font file URL.
+
+Description:
+  Open a font's page in the default graphical web browser. The arguments are
+  the same as for `font show` and fonts are resolved the same way: a font
+  can be identified by name or identifier, with or without a <source>, or by
+  a <url>. A <font> without a <source> is looked up in installed fonts, then
+  Homebrew, Fontshare, and Google Fonts.
+
+  URLs are opened as given. Fontshare and Google Fonts download links open the
+  font's page instead. An installed font file is opened with the system's
+  default handler for the file.
+
+Sources:
+  fontshare   A font from Fontshare, by slug or family name.
+  google      A font family from Google Fonts, by family name.
+  homebrew    A font cask from Homebrew, by cask name.
+  url         A link to a web page or a .zip, .ttf, or .otf file.
+
+Environment:
+  BROWSER  An optional colon-separated list of browser commands to try first.
+           A `%s` in a command is replaced with the URL, otherwise the URL
+           is added as the last argument.
+
+Platforms:
+  macOS, Linux, BSD, Windows Subsystem for Linux, Cygwin, MSYS, Git Bash,
+  and Termux are supported. A graphical display is required on Linux and BSD
+  unless $BROWSER is set.
+
+Examples:
+  font open satoshi
+  font open google "Open Sans"
+  font open fontshare "General Sans"
+  font open homebrew font-fira-code
+  font open https://fonts.google.com/specimen/Montserrat
+  font open --source google --font "Open Sans"
+  font open --print google "Open Sans"
+
+Exit status:
+  0   The page was opened, or its URL was printed with --print.
+  1   Invalid parameters, unsupported source or URL, the font could not be
+      found, no graphical display on Linux or BSD, or no browser launcher
+      worked. The URL is printed so it can be opened manually.
+```
+
 ### `font search`
 
 [↑](#subcommands) · See also:
 [`search`](#search),
 [`font install`](#font-install),
 [`font list`](#font-list),
+[`font open`](#font-open),
 [`font show`](#font-show)
 
 ```
@@ -827,6 +981,7 @@ Exit status:
 [Installing from URLs](#installing-from-urls),
 [Using Options](#using-options),
 [`font install`](#font-install),
+[`font open`](#font-open),
 [`font search`](#font-search),
 [`font status`](#font-status)
 
