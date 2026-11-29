@@ -1859,33 +1859,36 @@ search() {
     return 1
   fi
 
-  local _query="$*"
   local _catalog_file=
-  local _records_file=
-  local _matches_file=
-  local _source=
-  local _url=
-  local _offset=0
-  local _total=0
-  local _name=
-  local _identifier=
-  local _page_url=
   local _command=
   local _grep_status=0
+  local _identifier=
+  local _matches_file=
+  local _name=
+  local _offset=0
+  local _page_url=
+  local _query="$*"
+  local _records_file=
   local _required_commands=("curl" "grep" "awk" "sed")
+  local _source=
+  local _total=0
+  local _url=
 
   local __command=
-  for   __command in "${_required_commands[@]}"
+  for   __command in "${_required_commands[@]:-}"
   do
-    _command_exists "${__command}" ||
+    if ! _command_exists "${__command}"
+    then
       _exit_1 printf "Required command not found: %s\n" "${__command}"
+    fi
   done
 
   # Validate the expression before making network requests.
-  printf "" | grep -E -i -e "${_query}" >/dev/null 2>&1 || _grep_status=$?
+  printf "" | grep -E -i -e "${_query}" >/dev/null 2>&1 || _grep_status="${?}"
+
   if ((_grep_status == 2))
   then
-    _exit_1 printf "Invalid search pattern: %s\n" "${_query}"
+    _exit_1 printf "Invalid search pattern: %s\\n" "${_query}"
   fi
 
   _catalog_file="$(_temp file .json)"
