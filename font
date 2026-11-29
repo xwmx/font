@@ -3265,22 +3265,22 @@ list() {
 
   printf "Installed with %s:\\n" "${_ME}"
 
-  local _entry=
   local _entries=()
+  local _manifest_entry=
 
   for _manifest_file in "${_MANIFEST_DIR}"/*/*
   do
     [[ -f "${_manifest_file}" ]] || continue
 
-    _entry="$(basename "$(dirname "${_manifest_file}")") $(basename "${_manifest_file}")"
+    _manifest_entry="$(basename "$(dirname "${_manifest_file}")") $(basename "${_manifest_file}")"
 
     # Homebrew font casks are listed from Homebrew itself, below.
-    if [[ "${_entry}" == homebrew\ * ]]
+    if [[ "${_manifest_entry}" == homebrew\ * ]]
     then
       continue
     fi
 
-    _entries+=("${_entry}")
+    _entries+=("${_manifest_entry}")
   done
 
   if [[ "${_OS}" == "Darwin"                                        ]]  &&
@@ -3298,19 +3298,21 @@ list() {
     done < <(brew list --cask 2>/dev/null | { grep '^font-' || :; })
   fi
 
-  for _entry in "${_entries[@]:-}"
+  local __entry=
+
+  for __entry in "${_entries[@]:-}"
   do
-    [[ -n "${_entry}" ]] || continue
+    [[ -n "${__entry}" ]] || continue
 
     if [[ -n "${_source_filter}"                ]] &&
-       [[ "${_entry}" != "${_source_filter} "*  ]]
+       [[ "${__entry}" != "${_source_filter} "* ]]
     then
       continue
     fi
 
-    if _list_matches "${_entry}"
+    if _list_matches "${__entry}"
     then
-      printf "  %s\\n" "${_entry}"
+      printf "  %s\\n" "${__entry}"
 
       _found=1
     fi
