@@ -268,7 +268,8 @@ _contains() {
     return 1
   fi
 
-  for __element in "${@}"
+  local __element=
+  for   __element in "${@}"
   do
     [[ "${__element}" == "${_query}" ]] && return 0
   done
@@ -931,7 +932,6 @@ _url_encode() {
 _resolve_font_url() {
   local _font=
   local _name=
-  local _pair=
   local _pairs=()
   local _params=
   local _source=
@@ -977,11 +977,12 @@ _resolve_font_url() {
       then
         IFS='&' read -r -a _pairs <<< "${_params}"
 
-        for _pair in "${_pairs[@]:-}"
+        local __pair=
+        for   __pair in "${_pairs[@]:-}"
         do
-          if [[ "${_pair}" == family=* ]]
+          if [[ "${__pair}" == family=* ]]
           then
-            _name="${_pair#family=}"
+            _name="${__pair#family=}"
             break
           fi
         done
@@ -3312,8 +3313,7 @@ list() {
   fi
 
   local __entry=
-
-  for __entry in "${_entries[@]:-}"
+  for   __entry in "${_entries[@]:-}"
   do
     [[ -n "${__entry}" ]] || continue
 
