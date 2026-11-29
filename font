@@ -1872,10 +1872,10 @@ search() {
   local _page_url=
   local _command=
   local _grep_status=0
-  local __required_commands=(curl grep awk sed)
-  local __command=
+  local _required_commands=("curl" "grep" "awk" "sed")
 
-  for __command in "${__required_commands[@]}"
+  local __command=
+  for   __command in "${_required_commands[@]}"
   do
     _command_exists "${__command}" ||
       _exit_1 printf "Required command not found: %s\n" "${__command}"
