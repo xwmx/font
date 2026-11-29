@@ -1656,12 +1656,10 @@ install() {
 
     if [[ -n "${_local_path}" ]]
     then
-      _debug printf "Copying %s from %s\\n" "${_font}" "${_local_path}"
       printf "Copying '%s' from %s...\n" "${_font}" "${_local_path}"
 
       cp -f "${_local_path}" "${_tmp_download}"
     else
-      _debug printf "Downloading %s from %s\\n" "${_font}" "${_url}"
       printf "Downloading '%s' from %s...\n" "${_font}" "${_url}"
 
       if ! curl -fsSL "${_url}" -o "${_tmp_download}"
