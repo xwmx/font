@@ -3283,9 +3283,9 @@ list() {
     _entries+=("${_entry}")
   done
 
-  if [[ "${_OS}" == "Darwin" ]] &&
-     [[ -z "${_source_filter}" || "${_source_filter}" == "homebrew" ]] &&
-     _command_exists brew
+  if [[ "${_OS}" == "Darwin"                                        ]]  &&
+     [[ -z "${_source_filter}" || "${_source_filter}" == "homebrew" ]]  &&
+     _command_exists "brew"
   then
     local _cask=
     while IFS= read -r _cask
