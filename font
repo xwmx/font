@@ -3463,10 +3463,12 @@ status() {
     if _command_exists brew && brew list --cask "${_font}" >/dev/null 2>&1
     then
       printf "Installed: '%s' (%s)\\n" "${_font}" "${_source}"
+
       return 0
     fi
 
     printf "Not installed: '%s' (%s)\\n" "${_font}" "${_source}" >&2
+
     return 1
   fi
 
@@ -3490,6 +3492,7 @@ status() {
     if [[ -n "${_installed_path}"    ]]
     then
       _total=$((_total + 1))
+
       if [[ -e "${_installed_path}"  ]]
       then
         _present=$((_present + 1))
@@ -3517,7 +3520,8 @@ status() {
     "${_font}"                                                          \
     "${_source}"                                                        \
     "${_present}"                                                       \
-    "${_total}"                                                         >&2
+    "${_total}"                                                         \
+    >&2
   return 1
 }
 
