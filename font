@@ -2893,8 +2893,10 @@ open() {
         shift
         ;;
       --font|--source|--url)
-        [[ -n "${2:-}" ]] ||
+        if [[ -z "${2:-}" ]]
+        then
           _exit_1 printf "%s requires a value.\\n" "${1}"
+        fi
 
         case "${1}" in
           --font)   _font="${2}"    ;;
@@ -2926,8 +2928,10 @@ open() {
 
   if [[ -n "${_url}" ]]
   then
-    _is_url "${_url}" ||
+    if ! _is_url "${_url}"
+    then
       _exit_1 printf "Invalid URL: %s\\n" "${_url}"
+    fi
 
     if [[ -n "${_source}" ]] ||
        [[ -n "${_font}"   ]]
@@ -2936,7 +2940,7 @@ open() {
     fi
 
     _source="${_url}"
-  elif [[ -z "${_source}" ]] && _is_url "${_font}"
+  elif [[ -z "${_source}"       ]] && _is_url "${_font}"
   then
     _source="${_font}"
     _font=
