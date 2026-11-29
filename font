@@ -556,6 +556,22 @@ _font_manifest_path() {
   printf "%s/%s/%s\n" "${_MANIFEST_DIR}" "${_source}" "${_font}"
 }
 
+# _catalog_cache_fetch()
+# Reuse catalog downloads for 24 hours.
+_catalog_cache_fetch() {
+  local _cache_file="${_CACHE_PATH}/${1}" _url="${2}" _mtime=0 _tmp_file=
+  if [[ -f "${_cache_file}" ]]
+  then
+    _mtime=$(stat -f %m "${_cache_file}" 2>/dev/null || stat -c %Y "${_cache_file}" 2>/dev/null || printf 0)
+    if (( $(date +%s) - _mtime < 86400 ))
+    then printf "%s\n" "${_cache_file}"; return 0; fi
+  fi
+  _tmp_file="$(_temp file .download)"
+  if curl -fsSL --compressed --connect-timeout 3 --max-time 15 "${_url}" -o "${_tmp_file}"
+  then mv "${_tmp_file}" "${_cache_file}"; printf "%s\n" "${_cache_file}"
+  else rm -f "${_tmp_file}"; [[ -f "${_cache_file}" ]] || return 1; printf "%s\n" "${_cache_file}"; fi
+}
+
 # _json_catalog()
 #
 # Usage:
@@ -570,121 +586,10 @@ _json_catalog() {
   local _source="${1}"
   local _wanted="${2}"
 
-  # Search needs only the top-level family name/slug. Splitting the minified
-  # catalog at object starts lets awk extract those fields directly, avoiding
-  # a character-by-character walk of the entire nested JSON document.
-  if [[ "${_mode}" == "search" ]]
-  then
-    tr '{' '\012' < "${_file}" | awk -v source="${_source}" '
-      function field(key, line,    pattern, value) {
-        pattern = "\"" key "\"[[:space:]]*:[[:space:]]*\"[^\"]*\""
-        if (!match(line, pattern)) return ""
-        value = substr(line, RSTART, RLENGTH)
-        sub(/^[^:]*:[[:space:]]*"/, "", value)
-        sub(/"$/, "", value)
-        gsub(/\\"/, "\"", value)
-        gsub(/\\\\/, "\\", value)
-        return value
-      }
-      {
-        if (source == "google") {
-          name = field("family", $0)
-          id = name
-          if (name == "") next
-          gsub(/ /, "%20", name)
-          printf "%s\t%s\thttps://fonts.google.com/specimen/%s\n", id, id, name
-        } else {
-          name = field("name", $0)
-          id = field("slug", $0)
-          if (name == "" || id == "") next
-          printf "%s\t%s\thttps://www.fontshare.com/fonts/%s\n", name, id, id
-        }
-      }
-    '
-    return
-  fi
-
-  # For show, stream object fragments instead of constructing every nested
-  # object and walking every character in the catalog. Top-level font records
-  # are identified by their unique slug/family field; nested fragments are
-  # inspected only while the requested record is active.
-  if [[ "${_mode}" == "show" && ( "${_source}" == "fontshare" || "${_source}" == "google" ) ]]
-  then
-    tr '{' '\012' < "${_file}" | awk -v source="${_source}" -v wanted="${_wanted}" '
-      function field(key, line,    pattern, value) {
-        pattern = "\"" key "\"[[:space:]]*:[[:space:]]*(\"[^\"]*\"|[-+]?[0-9]+([.][0-9]+)?|true|false|null)"
-        if (!match(line, pattern)) return ""
-        value = substr(line, RSTART, RLENGTH)
-        sub(/^[^:]*:[[:space:]]*/, "", value)
-        if (substr(value,1,1)=="\"") {
-          sub(/^\"/, "", value); sub(/\"$/, "", value)
-          gsub(/\\\"/, "\"", value)
-          gsub(/\\\\/, "\\", value)
-          gsub(/\\n/, " ", value); gsub(/\\r/, " ", value); gsub(/\\t/, " ", value)
-        }
-        if (value=="null") return ""
-        gsub(/[\t\r\n]/, " ", value)
-        return value
-      }
-      function emit() {
-        if (!active) return
-        if (source == "fontshare")
-          printf "%s\034%s\034%s\034%s\034%s\034%s\034%s\034%s\034%d\034%s\034%s\034%s\n", name, story, category, license, views, recent, publisher, designers, styles, variable, added, slug
-        else
-          printf "%s\034%s\034%s\034%s\034%s\034%d\034%d\034%s\n", name, category, designer, added, updated, styles, axes, description
-        active=0
-      }
-      {
-        if (source == "fontshare") {
-          candidate=field("slug",$0)
-          if (candidate != "") {
-            emit()
-            candidate_name=field("name",$0)
-            active=(tolower(candidate)==tolower(wanted) || tolower(candidate_name)==tolower(wanted))
-            if (active) {
-              found=1
-              name=candidate_name; slug=candidate; story=field("story",$0)
-              category=field("category",$0); license=field("license_type",$0)
-              views=field("views",$0); recent=field("views_recent",$0)
-              variable=(field("is_variable",$0)=="true" ? "yes" : "no")
-              added=field("inserted_at",$0); publisher=""; designers=""; styles=0
-            }
-          } else if (active) {
-            nested_name=field("name",$0)
-            if (nested_name!="") {
-              if (publisher=="") publisher=nested_name
-              else designers=(designers=="" ? nested_name : designers ", " nested_name)
-            }
-            if (field("id",$0)!="") styles++
-            if (story=="") story=field("story",$0)
-            if (category=="") category=field("category",$0)
-            if (license=="") license=field("license_type",$0)
-            if (views=="") views=field("views",$0)
-            if (recent=="") recent=field("views_recent",$0)
-            if (added=="") added=field("inserted_at",$0)
-            if (field("is_variable",$0)=="true") variable="yes"
-          }
-        } else {
-          candidate=field("family",$0)
-          if (candidate!="") {
-            emit()
-            active=(tolower(candidate)==tolower(wanted))
-            if (active) {
-              found=1
-              name=candidate; category=field("category",$0); designer=field("designer",$0)
-              added=field("dateAdded",$0); updated=field("lastModified",$0)
-              description=field("description",$0); styles=0; axes=0
-            }
-          } else if (active) {
-            if (field("filename",$0)!="") styles++
-            if (field("tag",$0)!="") axes++
-          }
-        }
-      }
-      END { emit(); if (!found) exit 1 }
-    '
-    return $?
-  fi
+  # Parse catalog JSON using the structured reader below. The former fast path
+  # split JSON at each opening brace and regex-extracted fields from fragments;
+  # nested objects could therefore be mistaken for font records (e.g. a category
+  # label such as "Websites" or "Magazines" being returned as the font name).
 
   local _input_file="${4}"
   local _parser="$(_temp file .awk)"
@@ -822,28 +727,66 @@ BEGIN { RS = "\034" }
 END {
   root=substr(json,skip_space(json,1))
   if(source=="homebrew") { print_font_details(root); exit }
+
+  # Find the catalog array in the root JSON, then walk records directly.
+  # Avoid object_member(root, collection): it calls value_end() on the whole
+  # enormous array, scanning every byte before a single font can be returned.
   collection=source=="fontshare" ? "fonts" : "familyMetadataList"
-  array=object_member(root,collection); if(array=="") exit 1
-  p=2
-  while(p<=length(array)) {
-    p=skip_space(array,p); if(substr(array,p,1)=="]") break
-    if(substr(array,p,1)!="{") { p=value_end(array,p); p=skip_space(array,p); if(substr(array,p,1)==",") p++; continue }
-    e=value_end(array,p); obj=substr(array,p,e-p)
+  key="\"" collection "\""
+  k=index(root,key); if(!k) exit 1
+  p=k+length(key); p=skip_space(root,p)
+  if(substr(root,p,1)!=":") exit 1
+  p=skip_space(root,p+1); if(substr(root,p,1)!="[") exit 1
+  p++
+  while(p<=length(root)) {
+    p=skip_space(root,p); if(substr(root,p,1)=="]") break
+    if(substr(root,p,1)!="{") { p++; continue }
+    e=value_end(root,p); obj=substr(root,p,e-p)
     candidate=source=="fontshare" ? scalar_member(obj,"slug") : scalar_member(obj,"family")
     name=source=="fontshare" ? scalar_member(obj,"name") : candidate
     if(mode=="search" || tolower(candidate)==tolower(wanted) || tolower(name)==tolower(wanted)) {
       if(mode=="search") print_search_record(obj); else { print_font_details(obj); found=1 }
       if(mode=="show") exit
     }
-    p=skip_space(array,e); if(substr(array,p,1)==",") p++
+    p=e; p=skip_space(root,p); if(substr(root,p,1)==",") p++
   }
   if(mode=="show" && !found) exit 1
 }
 HEREDOC
-  awk                       \
-    -v mode="${_mode}"      \
-    -v source="${_source}"  \
-    -v wanted="${_wanted}"  \
+  # Cache exact show lookups (including misses) for the catalog TTL. This avoids
+  # reparsing thousands of catalog records on every invocation. Catalogs are
+  # refreshed after 24h, so lookup-result cache entries use the same lifetime.
+  if [[ "${_mode}" == "show" ]]; then
+    local _lookup_key _lookup_cache _lookup_status _lookup_output _lookup_rc
+    _lookup_key="$(printf "%s\t%s" "${_source}" "${_wanted}" | cksum | awk '{print $1}')"
+    _lookup_cache="${_CACHE_PATH}/lookup-${_lookup_key}"
+    _lookup_status="${_lookup_cache}.status"
+    _lookup_output="${_lookup_cache}.output"
+    if [[ -f "${_lookup_status}" && -f "${_lookup_output}" ]]; then
+      local _lookup_mtime=0
+      _lookup_mtime=$(stat -f %m "${_lookup_status}" 2>/dev/null || stat -c %Y "${_lookup_status}" 2>/dev/null || printf 0)
+      if (( $(date +%s) - _lookup_mtime < 86400 )); then
+        cat "${_lookup_output}"
+        return "$(cat "${_lookup_status}")"
+      fi
+    fi
+    local _lookup_tmp="${_lookup_cache}.tmp.$$"
+    # Fontshare and Google catalogs are handled by the source-specific AWK
+    # scanner below. Avoid an external JSON runtime and keep the lookup path
+    # deliberately simple.
+    if [[ "${_source}" == "fontshare" || "${_source}" == "google" ]]; then
+      : # _input_file is already prepared above (Google prefix removed).
+    fi
+    awk -v mode="${_mode}" -v source="${_source}" -v wanted="${_wanted}" \
+      -f "${_parser}" "${_input_file}" > "${_lookup_tmp}"
+    _lookup_rc=$?
+    mv "${_lookup_tmp}" "${_lookup_output}"
+    printf "%s\n" "${_lookup_rc}" > "${_lookup_status}"
+    cat "${_lookup_output}"
+    return "${_lookup_rc}"
+  fi
+
+  awk -v mode="${_mode}" -v source="${_source}" -v wanted="${_wanted}" \
     -f "${_parser}" "${_input_file}"
 }
 
@@ -2111,6 +2054,9 @@ HEREDOC
 show() {
   _show_find_installed_font() {
     local _base=
+    local wanted="${1##*/}"
+    local wanted_lower="${wanted,,}"
+    local path=
     local _dirs=(
       "${_FONT_DIR}"
       "${HOME}/Library/Fonts"
@@ -2121,36 +2067,22 @@ show() {
       "/usr/local/share/fonts"
       "/usr/share/fonts"
     )
-    local path=
-    local wanted="${1##*/}"
-
-    local wanted_lower="${wanted,,}"
-
-    if [[ -f "${1}" ]]
-    then
-      printf "%s\\n" "${1}"
-
-      return 0
-    fi
-
+    local _valid_dirs=()
     local __dir=
-    for   __dir in "${_dirs[@]}"
+
+    # Exact paths need no filesystem scan.
+    [[ -f "${1}" ]] && { printf "%s\n" "${1}"; return 0; }
+
+    # Search all existing roots in one find invocation. The previous version
+    # recursively scanned each root separately, often repeating overlapping
+    # trees (and paying the cost several times before catalog lookup).
+    for __dir in "${_dirs[@]}"
     do
-      [[ -d "${__dir}" ]] || continue
-
-      while IFS= read -r path
-      do
-        _base="${path##*/}"
-
-        if [[ "${_base,,}" == "${wanted_lower}" ]]
-        then
-          printf "%s\\n" "${path}"
-
-          return 0
-        fi
-      done < <(find "${__dir}" -type f -print 2>/dev/null)
+      [[ -d "${__dir}" ]] && _valid_dirs+=("${__dir}")
     done
-
+    ((${#_valid_dirs[@]})) || return 1
+    path="$(find "${_valid_dirs[@]}" -type f -iname "${wanted}" -print -quit 2>/dev/null)"
+    [[ -n "${path}" ]] && { printf "%s\n" "${path}"; return 0; }
     return 1
   }
 
@@ -2267,125 +2199,36 @@ show() {
   [[ -n "${_font}" ]] ||
     _exit_1 printf "Usage: %s show [<source>] <font-or-url>\\n" "${_ME}"
 
-  # A source-less lookup first checks installed files. This makes local fonts
-  # fast to identify and avoids network requests for the common local case.
+  # Source-less lookup: installed font, explicit Homebrew cask token,
+  # Fontshare, then Google. Fetch only the catalog actually needed.
   if [[ -z "${_source:-}" ]]
   then
     if _local_path="$(_show_find_installed_font "${_font}")"
     then
       _source="local"
-    else
-      # A Homebrew cask token is unambiguous. Check it before font-family
-      # catalogs so a token such as font-meslo-for-powerline cannot be
-      # mistaken for a Fontshare slug or another similarly named family.
-      if [[ "${_font}" == font-* ]]
+    elif [[ "${_font}" == font-* ]]
+    then
+      _brew_file="$(_temp file .json)"
+      if curl -fsSL --compressed --connect-timeout 3 --max-time 8 \
+        "https://formulae.brew.sh/api/cask/${_font}.json" -o "${_brew_file}"
       then
-        _brew_file="$(_temp file .json)"
-
-        if curl                                               \
-            -fsSL                                             \
-            --compressed                                      \
-            --connect-timeout 3                               \
-            --max-time 8                                      \
-            "https://formulae.brew.sh/api/cask/${_font}.json" \
-            -o "${_brew_file}"
-        then
-          if _metadata_line="$(_json_catalog homebrew "${_font}" "show" "${_brew_file}")"
-          then
-            _source="homebrew"
-          fi
-        fi
+        if _metadata_line="$(_json_catalog homebrew "${_font}" show "${_brew_file}")"
+        then _source=homebrew; fi
       fi
+    fi
 
-      # Resolve remaining names against Fontshare and Google Fonts in parallel.
-      if [[ -z "${_source:-}" ]]
-      then
-        _fontshare_file="$(_temp file .json)"
-        _google_file="$(_temp file .json)"
+    if [[ -z "${_source:-}" ]]
+    then
+      _fontshare_file="$(_catalog_cache_fetch fontshare.json "https://api.fontshare.com/v2/fonts?limit=1000&offset=0")"
+      if _metadata_line="$(_json_catalog fontshare "${_font}" show "${_fontshare_file}")"
+      then _source=fontshare; fi
+    fi
 
-        curl                                                        \
-          -fsSL                                                     \
-          --compressed                                              \
-          --connect-timeout 3                                       \
-          --max-time 8                                              \
-          "https://api.fontshare.com/v2/fonts?limit=1000&offset=0"  \
-          -o "${_fontshare_file}" &
-
-        _fontshare_pid="${!}"
-
-        curl                                        \
-          -fsSL                                     \
-          --compressed                              \
-          --connect-timeout 3                       \
-          --max-time 8                              \
-          "https://fonts.google.com/metadata/fonts" \
-          -o "${_google_file}" &
-
-        _google_pid="${!}"
-
-        if wait "${_fontshare_pid}"
-        then
-          if _metadata_line="$(_json_catalog fontshare "${_font}" show "${_fontshare_file}")"
-          then
-            _source=fontshare
-          fi
-        fi
-
-        if [[ -z "${_source:-}" ]] && wait "${_google_pid}"
-        then
-          if _metadata_line="$(_json_catalog google "${_font}" show "${_google_file}")"
-          then
-            _source=google
-          fi
-        else
-          wait "${_google_pid}" 2>/dev/null || :
-        fi
-
-        # Homebrew casks are named by token (for example font-fira-code).
-        if [[ -z "${_source:-}" ]]
-        then
-          _brew_file="$(_temp file .html)"
-          _records_file="$(_temp file .txt)"
-
-          if curl                                 \
-              -fsSL                               \
-              --connect-timeout 3                 \
-              --max-time 8                        \
-            "https://formulae.brew.sh/cask-font/" \
-            -o "${_brew_file}"
-          then
-            awk '
-              function clean(s) { gsub(/<[^>]*>/,"",s); gsub(/&amp;/,"\\&",s); return s }
-              { row=row $0; if (index(row,"</tr>")==0) next
-                token=row; sub(/^.*href="\/cask\//,"",token); sub(/".*$/, "", token)
-                if (token ~ /^font-/) {
-                  name=row; last=""
-                  while (match(name, /<td[^>]*>/)) {
-                    name=substr(name,RSTART+RLENGTH); stop=index(name,"</td>"); if (!stop) break
-                    last=clean(substr(name,1,stop-1)); name=substr(name,stop+5)
-                  }
-                  if (last!="") print last "\t" token
-                }
-                row=""
-              }
-            ' "${_brew_file}" > "${_records_file}"
-
-            _candidate="$(
-              awk                                                                               \
-                -F '\t'                                                                         \
-                -v wanted="${_font}"                                                            \
-                'tolower($1)==tolower(wanted) || tolower($2)==tolower(wanted) {print $2; exit}' \
-                "${_records_file}"
-            )"
-
-            if [[ -n "${_candidate:-}" ]]
-            then
-              _source="homebrew"
-              _font="${_candidate}"
-            fi
-          fi
-        fi
-      fi
+    if [[ -z "${_source:-}" ]]
+    then
+      _google_file="$(_catalog_cache_fetch google.json "https://fonts.google.com/metadata/fonts")"
+      if _metadata_line="$(_json_catalog google "${_font}" show "${_google_file}")"
+      then _source=google; fi
     fi
   fi
 
