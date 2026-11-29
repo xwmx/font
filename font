@@ -929,16 +929,17 @@ _url_encode() {
 #   - Direct links and `file://` URLs to .zip, .ttf, and .otf files, with
 #     source `url`
 _resolve_font_url() {
+  local _font=
+  local _name=
+  local _pair=
+  local _pairs=()
+  local _params=
+  local _source=
+
   local _url="${1}"
   local _rest="${_url#*://}"
   local _host="${_rest%%[/?#]*}"
   local _path="${_rest#"${_host}"}"
-  local _params=
-  local _name=
-  local _pair=
-  local _pairs=()
-  local _source=
-  local _font=
 
   if [[ "${_path}" == *\?* ]]
   then
