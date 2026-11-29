@@ -1215,9 +1215,12 @@ Description:
 HEREDOC
 home() {
   local _installed_output=
+  local _system_output=
   local _installed_fonts=()
+  local _system_fonts=()
   local _line=
   local _count=0
+  local _system_count=0
 
   # Use the existing local installed-font listing, excluding untracked system
   # fonts. This avoids any catalog or network lookups.
@@ -1236,9 +1239,23 @@ home() {
 
   _count=${#_installed_fonts[@]}
 
-  # printf "\n%s\n\n" "${_ME}"
+  # Count system font files that aren't tracked by this tool.
+  _system_output="$(list --no-source)"
+  while IFS= read -r _line
+  do
+    case "${_line}" in
+      "  "*)
+        _line="${_line#  }"
+        [[ -n "${_line}" && "${_line}" != "(none)" && "${_line}" != "(no matches)" ]] || continue
+        _system_fonts+=("${_line}")
+        ;;
+    esac
+  done <<< "${_system_output}"
+  _system_count=${#_system_fonts[@]}
 
-  printf "%s installed font%s\n\n" "${_count}" "$([[ ${_count} -eq 1 ]] && printf '' || printf 's')"
+  # printf "\n%s\n\n" "${_ME}"
+  printf "%s installed font%s\n" "${_count}" "$([[ ${_count} -eq 1 ]] && printf '' || printf 's')"
+  printf "%s system font%s\n\n" "${_system_count}" "$([[ ${_system_count} -eq 1 ]] && printf '' || printf 's')"
 
   if ((_count))
   then
