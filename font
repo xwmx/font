@@ -2967,9 +2967,15 @@ open() {
         case "${_url}" in
           */download*) # A download link isn't a page, so open the font's page.
             case "${_source}" in
-              fontshare)  _page_url="https://www.fontshare.com/fonts/${_font}"  ;;
-              google)     _page_url="https://fonts.google.com/specimen/$(_url_encode "${_font}")" ;;
-              homebrew)   _page_url="https://formulae.brew.sh/cask/${_font}"    ;;
+              fontshare)
+                _page_url="https://www.fontshare.com/fonts/${_font}"
+                ;;
+              google)
+                _page_url="https://fonts.google.com/specimen/$(_url_encode "${_font}")"
+                ;;
+              homebrew)
+                _page_url="https://formulae.brew.sh/cask/${_font}"
+                ;;
             esac
             ;;
           *)
@@ -3012,6 +3018,7 @@ open() {
       case "${_line}" in
         "Font page: "*)
           _page_url="${_line#Font page: }"
+
           break
           ;;
         "File: "*)
