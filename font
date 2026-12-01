@@ -1880,7 +1880,7 @@ Examples:
   ${_ME} search "mono$"
 HEREDOC
 search() {
-  if (($# == 0))
+  if [[ -z "$*" ]]
   then
     help "search"
 
