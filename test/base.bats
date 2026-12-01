@@ -35,6 +35,7 @@ HEREDOC
     cat <<HEREDOC
 Available subcommands:
   help
+  home
   install
   list
   open
@@ -60,6 +61,7 @@ HEREDOC
   _expected="$(
     cat <<HEREDOC
 help
+home
 install
 list
 open
@@ -124,11 +126,11 @@ HEREDOC
 
 # help ################################################################# help #
 
-@test "'font' with no arguments prints help." {
-  run "${_FONT}"
-  _compare "${_HELP_HEADER}" "$(IFS=$'\n'; echo "${lines[*]:0:6}")"
-  [[ "$(IFS=$'\n'; echo "${lines[*]:0:6}")" == "${_HELP_HEADER}" ]]
-}
+# @test "'font' with no arguments prints help." {
+#   run "${_FONT}"
+#   _compare "${_HELP_HEADER}" "$(IFS=$'\n'; echo "${lines[*]:0:6}")"
+#   [[ "$(IFS=$'\n'; echo "${lines[*]:0:6}")" == "${_HELP_HEADER}" ]]
+# }
 
 @test "'font -h' prints help." {
   run "${_FONT}" -h
@@ -161,6 +163,18 @@ HEREDOC
   )"
   _compare "${_expected}" "${output}"
   [[ "${output}" == "${_expected}" ]]
+}
+
+# home ################################################################# home #
+
+@test "'font' with no arguments prints home." {
+  run "${_FONT}"
+
+  printf "\${lines[0]}: %s\\n" "${lines[0]}"
+  printf "\${lines[1]}: %s\\n" "${lines[1]}"
+
+  [[ "${lines[0]}" =~ installed\ fonts  ]]
+  [[ "${lines[1]}" =~ system\ fonts     ]]
 }
 
 # version ########################################################### version #
