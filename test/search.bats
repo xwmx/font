@@ -52,7 +52,9 @@ HEREDOC
 }
 
 @test "'search' lists matching fonts from all catalogs." {
-  _mock_search_catalogs
+  {
+    _mock_search_catalogs
+  }
 
   run "${_FONT}" search example
 
@@ -70,7 +72,9 @@ HEREDOC
 }
 
 @test "'search' with no matches reports no matches for each catalog." {
-  _mock_search_catalogs
+  {
+    _mock_search_catalogs
+  }
 
   run "${_FONT}" search FontSearchNoMatchUnique
 

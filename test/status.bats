@@ -5,10 +5,14 @@ load test_helper
 # `status` ####################################################################
 
 @test "'status' with an installed font reports all files present." {
-  mkdir -p "${FONT_DIR}" "${FONT_MANIFEST_DIR}/url"
-  _font_file="${FONT_DIR}/Example.ttf"
-  printf "font data\n" > "${_font_file}"
-  printf "%s\n" "${_font_file}" > "${FONT_MANIFEST_DIR}/url/Example"
+  {
+    mkdir -p "${FONT_DIR}" "${FONT_MANIFEST_DIR}/url"
+
+    declare _font_file="${FONT_DIR}/Example.ttf"
+
+    printf "font data\\n" > "${_font_file}"
+    printf "%s\\n" "${_font_file}" > "${FONT_MANIFEST_DIR}/url/Example"
+  }
 
   run "${_FONT}" status url Example
 
@@ -30,8 +34,11 @@ load test_helper
 }
 
 @test "'status' with a missing installed file reports incomplete." {
-  mkdir -p "${FONT_MANIFEST_DIR}/url"
-  printf "%s\n" "${FONT_DIR}/Missing.ttf" > "${FONT_MANIFEST_DIR}/url/Example"
+  {
+    mkdir -p "${FONT_MANIFEST_DIR}/url"
+
+    printf "%s\\n" "${FONT_DIR}/Missing.ttf" > "${FONT_MANIFEST_DIR}/url/Example"
+  }
 
   run "${_FONT}" status url Example
 
@@ -43,9 +50,13 @@ load test_helper
 }
 
 @test "'status --url' with an installed file URL reports installed." {
-  _font_file="${_TMP_DIR}/Example.otf"
-  printf "font data\n" > "${_font_file}"
-  "${_FONT}" install "file://${_font_file}"
+  {
+    declare _font_file="${_TMP_DIR}/Example.otf"
+
+    printf "font data\\n" > "${_font_file}"
+
+    "${_FONT}" install "file://${_font_file}"
+  }
 
   run "${_FONT}" status --url "file://${_font_file}"
 

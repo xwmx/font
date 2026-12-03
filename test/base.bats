@@ -19,6 +19,7 @@ HEREDOC
   printf "!!!! _FONT: ${_FONT}"
 
   run "${_FONT}"
+
   [[ "${status}" -eq 0 ]]
 }
 
@@ -26,11 +27,13 @@ HEREDOC
 
 @test "'font subcommands' returns with 0 status." {
   run "${_FONT}" subcommands
+
   [[ "${status}" -eq 0 ]]
 }
 
 @test "'font subcommands' prints list of subcommands with header." {
   run "${_FONT}" subcommands
+
   _expected="$(
     cat <<HEREDOC
 Available subcommands:
@@ -53,11 +56,13 @@ HEREDOC
 
 @test "'font subcommands --raw' returns with 0 status." {
   run "${_FONT}" subcommands --raw
+
   [[ "${status}" -eq 0 ]]
 }
 
 @test "'font subcommands --raw' prints list of subcommands." {
   run "${_FONT}" subcommands --raw
+
   _expected="$(
     cat <<HEREDOC
 help
@@ -134,24 +139,28 @@ HEREDOC
 
 @test "'font -h' prints help." {
   run "${_FONT}" -h
+
   _compare "${_HELP_HEADER}" "$(IFS=$'\n'; echo "${lines[*]:0:6}")"
   [[ "$(IFS=$'\n'; echo "${lines[*]:0:6}")" == "${_HELP_HEADER}" ]]
 }
 
 @test "'font --help' prints help." {
   run "${_FONT}" --help
+
   _compare "${_HELP_HEADER}" "$(IFS=$'\n'; echo "${lines[*]:0:6}")"
   [[ "$(IFS=$'\n'; echo "${lines[*]:0:6}")" == "${_HELP_HEADER}" ]]
 }
 
 @test "'font help' prints help." {
   run "${_FONT}" help
+
   _compare "${_HELP_HEADER}" "$(IFS=$'\n'; echo "${lines[*]:0:6}")"
   [[ "$(IFS=$'\n'; echo "${lines[*]:0:6}")" == "${_HELP_HEADER}" ]]
 }
 
 @test "'font help help' prints 'help' subcommand usage." {
   run "${_FONT}" help help
+
   _expected="$(
     cat <<HEREDOC
 Usage:
@@ -181,22 +190,26 @@ HEREDOC
 
 @test "'font version' returns with 0 status." {
   run "${_FONT}" version
+
   [[ "${status}" -eq 0 ]]
 }
 
 @test "'font version' prints a version number." {
   run "${_FONT}" version
+
   printf "'%s'" "${output}"
   echo "${output}" | grep -q '[0-9]\+\.[0-9]\+\.[0-9]\+'
 }
 
 @test "'font --version' returns with 0 status." {
   run "${_FONT}" --version
+
   [[ "${status}" -eq 0 ]]
 }
 
 @test "'font --version' prints a version number." {
   run "${_FONT}" --version
+
   printf "'%s'" "${output}"
   echo "${output}" | grep -q '[0-9]\+\.[0-9]\+\.[0-9]\+'
 }

@@ -5,9 +5,11 @@ load test_helper
 # `list` ######################################################################
 
 @test "'list --source' lists fonts with recorded sources." {
-  mkdir -p "${FONT_MANIFEST_DIR}/url" "${FONT_MANIFEST_DIR}/google"
-  printf "%s\n" "${FONT_DIR}/Example.ttf" > "${FONT_MANIFEST_DIR}/url/Example"
-  printf "%s\n" "${FONT_DIR}/Open Sans.ttf" > "${FONT_MANIFEST_DIR}/google/Open Sans"
+  {
+    mkdir -p "${FONT_MANIFEST_DIR}/url" "${FONT_MANIFEST_DIR}/google"
+    printf "%s\\n" "${FONT_DIR}/Example.ttf"    > "${FONT_MANIFEST_DIR}/url/Example"
+    printf "%s\\n" "${FONT_DIR}/Open Sans.ttf"  > "${FONT_MANIFEST_DIR}/google/Open Sans"
+  }
 
   run "${_FONT}" list --source
 
@@ -22,9 +24,11 @@ load test_helper
 }
 
 @test "'list --source' with a source filters installed fonts." {
-  mkdir -p "${FONT_MANIFEST_DIR}/url" "${FONT_MANIFEST_DIR}/google"
-  printf "%s\n" "${FONT_DIR}/Example.ttf" > "${FONT_MANIFEST_DIR}/url/Example"
-  printf "%s\n" "${FONT_DIR}/Open Sans.ttf" > "${FONT_MANIFEST_DIR}/google/Open Sans"
+  {
+    mkdir -p "${FONT_MANIFEST_DIR}/url" "${FONT_MANIFEST_DIR}/google"
+    printf "%s\\n" "${FONT_DIR}/Example.ttf"    > "${FONT_MANIFEST_DIR}/url/Example"
+    printf "%s\\n" "${FONT_DIR}/Open Sans.ttf"  > "${FONT_MANIFEST_DIR}/google/Open Sans"
+  }
 
   run "${_FONT}" list --source google
 
@@ -38,8 +42,10 @@ load test_helper
 }
 
 @test "'list' searches installed fonts without case sensitivity." {
-  mkdir -p "${FONT_MANIFEST_DIR}/google"
-  printf "%s\n" "${FONT_DIR}/Open Sans.ttf" > "${FONT_MANIFEST_DIR}/google/Open Sans"
+  {
+    mkdir -p "${FONT_MANIFEST_DIR}/google"
+    printf "%s\\n" "${FONT_DIR}/Open Sans.ttf" > "${FONT_MANIFEST_DIR}/google/Open Sans"
+  }
 
   run "${_FONT}" list oPeN
 
@@ -61,10 +67,12 @@ load test_helper
 }
 
 @test "'list --no-source' excludes fonts with recorded sources." {
-  mkdir -p "${FONT_DIR}" "${FONT_MANIFEST_DIR}/url"
-  _font_file="${FONT_DIR}/FontListTrackedUnique.ttf"
-  printf "font data\n" > "${_font_file}"
-  printf "%s\n" "${_font_file}" > "${FONT_MANIFEST_DIR}/url/FontListTrackedUnique"
+  {
+    mkdir -p "${FONT_DIR}" "${FONT_MANIFEST_DIR}/url"
+    _font_file="${FONT_DIR}/FontListTrackedUnique.ttf"
+    printf "font data\\n"          > "${_font_file}"
+    printf "%s\\n" "${_font_file}" > "${FONT_MANIFEST_DIR}/url/FontListTrackedUnique"
+  }
 
   run "${_FONT}" list --no-source FontListTrackedUnique
 

@@ -5,8 +5,10 @@ load test_helper
 # `install` ###################################################################
 
 @test "'install' with a valid file URL installs a font." {
-  _font_file="${_TMP_DIR}/Example.ttf"
-  printf "font data\n" > "${_font_file}"
+  {
+    _font_file="${_TMP_DIR}/Example.ttf"
+    printf "font data\\n" > "${_font_file}"
+  }
 
   run "${_FONT}" install "file://${_font_file}"
 
@@ -21,8 +23,10 @@ load test_helper
 }
 
 @test "'install --url' with a valid file URL installs a font." {
-  _font_file="${_TMP_DIR}/Example.otf"
-  printf "font data\n" > "${_font_file}"
+  {
+    _font_file="${_TMP_DIR}/Example.otf"
+    printf "font data\\n" > "${_font_file}"
+  }
 
   run "${_FONT}" install --url "file://${_font_file}"
 

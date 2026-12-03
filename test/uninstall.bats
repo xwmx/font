@@ -5,9 +5,13 @@ load test_helper
 # `uninstall` #################################################################
 
 @test "'uninstall' with an installed file URL removes the font and manifest." {
-  _font_file="${_TMP_DIR}/Example.ttf"
-  printf "font data\n" > "${_font_file}"
-  "${_FONT}" install "file://${_font_file}"
+  {
+    declare _font_file="${_TMP_DIR}/Example.ttf"
+
+    printf "font data\\n" > "${_font_file}"
+
+    "${_FONT}" install "file://${_font_file}"
+  }
 
   run "${_FONT}" uninstall "file://${_font_file}"
 
@@ -21,9 +25,13 @@ load test_helper
 }
 
 @test "'uninstall --url' with an installed file URL removes the font and manifest." {
-  _font_file="${_TMP_DIR}/Example.otf"
-  printf "font data\n" > "${_font_file}"
-  "${_FONT}" install "file://${_font_file}"
+  {
+    declare _font_file="${_TMP_DIR}/Example.otf"
+
+    printf "font data\\n" > "${_font_file}"
+
+    "${_FONT}" install "file://${_font_file}"
+  }
 
   run "${_FONT}" uninstall --url "file://${_font_file}"
 

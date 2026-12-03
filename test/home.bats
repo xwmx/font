@@ -15,7 +15,9 @@ HEREDOC
 }
 
 @test "'home' with no installed fonts reports an empty state." {
-  _mock_homebrew_casks
+  {
+    _mock_homebrew_casks
+  }
 
   run "${_FONT}" home
 
@@ -30,14 +32,17 @@ HEREDOC
 }
 
 @test "'home' lists installed fonts and summarizes entries beyond five." {
-  _mock_homebrew_casks
+  {
+    _mock_homebrew_casks
 
-  mkdir -p "${FONT_MANIFEST_DIR}/google"
-  for _index in {1..6}
-  do
-    printf "%s\n" "${FONT_DIR}/Font${_index}.ttf" \
-      > "${FONT_MANIFEST_DIR}/google/Font${_index}"
-  done
+    mkdir -p "${FONT_MANIFEST_DIR}/google"
+
+    for _index in {1..6}
+    do
+      printf "%s\\n" "${FONT_DIR}/Font${_index}.ttf" \
+        > "${FONT_MANIFEST_DIR}/google/Font${_index}"
+    done
+  }
 
   run "${_FONT}" home
 

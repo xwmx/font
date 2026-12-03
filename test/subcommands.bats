@@ -6,6 +6,7 @@ load test_helper
 
 @test "'subcommands' lists the same entries with and without formatting." {
   run "${_FONT}" subcommands --raw
+
   _raw_output="${output}"
   _raw_status="${status}"
 
