@@ -15,8 +15,8 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"Installed: 'Example' (url) [1/1 file(s) present]"* ]]
+  [[ "${status}" == 0                                                     ]]
+  [[ "${output}" == *"Installed: 'Example' (url) [1/1 file(s) present]"*  ]]
 }
 
 @test "'status' with a missing manifest reports not installed." {
@@ -25,8 +25,8 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
-  [[ "${output}" == *"Not installed: 'Missing' (url)"* ]]
+  [[ "${status}" == 1                                   ]]
+  [[ "${output}" == *"Not installed: 'Missing' (url)"*  ]]
 }
 
 @test "'status' with a missing installed file reports incomplete." {
@@ -38,8 +38,8 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
-  [[ "${output}" == *"Incomplete or missing: 'Example' (url) [0/1 file(s) present]"* ]]
+  [[ "${status}" == 1                                                                 ]]
+  [[ "${output}" == *"Incomplete or missing: 'Example' (url) [0/1 file(s) present]"*  ]]
 }
 
 @test "'status --url' with an installed file URL reports installed." {
@@ -52,8 +52,8 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"Installed: 'Example' (url) [1/1 file(s) present]"* ]]
+  [[ "${status}" == 0                                                     ]]
+  [[ "${output}" == *"Installed: 'Example' (url) [1/1 file(s) present]"*  ]]
 }
 
 @test "'status --url' with a source argument exits with error." {
@@ -62,8 +62,8 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
-  [[ "${output}" == *"A URL can't be combined with a source or font."* ]]
+  [[ "${status}" == 1                                                   ]]
+  [[ "${output}" == *"A URL can't be combined with a source or font."*  ]]
 }
 
 @test "'status' with no arguments exits with error and prints usage." {
@@ -72,7 +72,7 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
-  [[ "${lines[0]}" =~ Usage: ]]
-  [[ "${lines[1]}" =~ font\ status ]]
+  [[ "${status}"    == 1            ]]
+  [[ "${lines[0]}"  =~ Usage:       ]]
+  [[ "${lines[1]}"  =~ font\ status ]]
 }

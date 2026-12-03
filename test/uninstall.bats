@@ -14,10 +14,10 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"Removed 1 font file(s) for 'Example' (url)"* ]]
-  [[ ! -e "${FONT_DIR}/Example.ttf" ]]
-  [[ ! -e "${FONT_MANIFEST_DIR}/url/Example" ]]
+  [[ "${status}" == 0                                               ]]
+  [[ "${output}" == *"Removed 1 font file(s) for 'Example' (url)"*  ]]
+  [[ ! -e "${FONT_DIR}/Example.ttf"                                 ]]
+  [[ ! -e "${FONT_MANIFEST_DIR}/url/Example"                        ]]
 }
 
 @test "'uninstall --url' with an installed file URL removes the font and manifest." {
@@ -30,10 +30,10 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"Removed 1 font file(s) for 'Example' (url)"* ]]
-  [[ ! -e "${FONT_DIR}/Example.otf" ]]
-  [[ ! -e "${FONT_MANIFEST_DIR}/url/Example" ]]
+  [[ "${status}" == 0                                               ]]
+  [[ "${output}" == *"Removed 1 font file(s) for 'Example' (url)"*  ]]
+  [[ ! -e "${FONT_DIR}/Example.otf"                                 ]]
+  [[ ! -e "${FONT_MANIFEST_DIR}/url/Example"                        ]]
 }
 
 @test "'uninstall' with an unrecognized file URL exits with error." {
@@ -42,7 +42,7 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
+  [[ "${status}" == 1                       ]]
   [[ "${output}" =~ Unrecognized\ font\ URL ]]
 }
 
@@ -52,7 +52,7 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
+  [[ "${status}" == 1                   ]]
   [[ "${output}" =~ No\ manifest\ found ]]
 }
 
@@ -62,8 +62,8 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
-  [[ "${output}" == *"A URL can't be combined with a source or font."* ]]
+  [[ "${status}" == 1                                                   ]]
+  [[ "${output}" == *"A URL can't be combined with a source or font."*  ]]
 }
 
 @test "'uninstall' with no arguments exits with error and prints usage." {
@@ -72,7 +72,7 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
-  [[ "${lines[0]}" =~ Usage: ]]
-  [[ "${lines[1]}" =~ font\ uninstall ]]
+  [[ "${status}"    == 1                ]]
+  [[ "${lines[0]}"  =~ Usage:           ]]
+  [[ "${lines[1]}"  =~ font\ uninstall  ]]
 }

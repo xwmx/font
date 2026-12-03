@@ -10,7 +10,7 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
+  [[ "${status}" == 0                                       ]]
   [[ "${output}" == "https://example.com/fonts/Example.ttf" ]]
 }
 
@@ -20,7 +20,7 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
+  [[ "${status}" == 0                                       ]]
   [[ "${output}" == "https://example.com/fonts/Example.ttf" ]]
 }
 
@@ -30,7 +30,7 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
+  [[ "${status}" == 0                                         ]]
   [[ "${output}" == "https://www.fontshare.com/fonts/paquito" ]]
 }
 
@@ -40,8 +40,8 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
-  [[ "${output}" == *"A URL can't be combined with a source or font."* ]]
+  [[ "${status}" == 1                                                   ]]
+  [[ "${output}" == *"A URL can't be combined with a source or font."*  ]]
 }
 
 @test "'open --url' with an invalid URL exits with error." {
@@ -50,8 +50,8 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
-  [[ "${output}" == *"Invalid URL: not-a-url"* ]]
+  [[ "${status}" == 1                           ]]
+  [[ "${output}" == *"Invalid URL: not-a-url"*  ]]
 }
 
 @test "'open' with no arguments exits with error and prints usage." {
@@ -60,7 +60,7 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
-  [[ "${lines[0]}" =~ Usage: ]]
-  [[ "${lines[1]}" =~ font\ open ]]
+  [[ "${status}"    == 1          ]]
+  [[ "${lines[0]}"  =~ Usage:     ]]
+  [[ "${lines[1]}"  =~ font\ open ]]
 }

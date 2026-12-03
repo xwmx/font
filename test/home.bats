@@ -22,11 +22,11 @@ HEREDOC
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${lines[0]}" =~ ^0\ installed\ fonts$ ]]
-  [[ "${lines[1]}" =~ ^[0-9]+\ system\ fonts$ ]]
-  [[ "${output}" == *"No fonts installed with font yet."* ]]
-  [[ "${output}" == *"Run 'font help' for all commands."* ]]
+  [[ "${status}"    == 0                                      ]]
+  [[ "${lines[0]}"  =~ ^0\ installed\ fonts$                  ]]
+  [[ "${lines[1]}"  =~ ^[0-9]+\ system\ fonts$                ]]
+  [[ "${output}"    == *"No fonts installed with font yet."*  ]]
+  [[ "${output}"    == *"Run 'font help' for all commands."*  ]]
 }
 
 @test "'home' lists installed fonts and summarizes entries beyond five." {
@@ -44,12 +44,12 @@ HEREDOC
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${lines[0]}" == "6 installed fonts" ]]
-  [[ "${lines[1]}" =~ ^[0-9]+\ system\ fonts$ ]]
-  [[ "${output}" == *"Installed"* ]]
-  [[ "${output}" == *"google Font1"* ]]
-  [[ "${output}" == *"google Font5"* ]]
-  [[ "${output}" == *"… 1 more"* ]]
-  [[ "${output}" != *"google Font6"* ]]
+  [[ "${status}"    == 0                        ]]
+  [[ "${lines[0]}"  == "6 installed fonts"      ]]
+  [[ "${lines[1]}"  =~ ^[0-9]+\ system\ fonts$  ]]
+  [[ "${output}"    == *"Installed"*            ]]
+  [[ "${output}"    == *"google Font1"*         ]]
+  [[ "${output}"    == *"google Font5"*         ]]
+  [[ "${output}"    == *"… 1 more"*             ]]
+  [[ "${output}"    != *"google Font6"*         ]]
 }

@@ -10,12 +10,12 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"Manage fonts via the command line."* ]]
-  [[ "${output}" == *"Usage:"* ]]
-  [[ "${output}" == *"Available subcommands:"* ]]
-  [[ "${output}" == *"  install"* ]]
-  [[ "${output}" == *"  uninstall"* ]]
+  [[ "${status}" == 0                                       ]]
+  [[ "${output}" == *"Manage fonts via the command line."*  ]]
+  [[ "${output}" == *"Usage:"*                              ]]
+  [[ "${output}" == *"Available subcommands:"*              ]]
+  [[ "${output}" == *"  install"*                           ]]
+  [[ "${output}" == *"  uninstall"*                         ]]
 }
 
 @test "'help' with a subcommand displays its usage and description." {
@@ -24,11 +24,11 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"Usage:"* ]]
-  [[ "${output}" == *"font install <source> <font>"* ]]
-  [[ "${output}" == *"Description:"* ]]
-  [[ "${output}" == *"Install a <font> from <source>"* ]]
+  [[ "${status}" == 0                                   ]]
+  [[ "${output}" == *"Usage:"*                          ]]
+  [[ "${output}" == *"font install <source> <font>"*    ]]
+  [[ "${output}" == *"Description:"*                    ]]
+  [[ "${output}" == *"Install a <font> from <source>"*  ]]
 }
 
 @test "'help' with an unknown subcommand displays a fallback message." {
@@ -37,6 +37,6 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
+  [[ "${status}" == 0                                           ]]
   [[ "${output}" == "No additional information for \`unknown\`" ]]
 }

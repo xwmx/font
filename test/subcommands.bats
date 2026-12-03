@@ -14,11 +14,11 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${_raw_status}" == 0 ]]
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"Available subcommands:"* ]]
+  [[ "${_raw_status}"         == 0                          ]]
+  [[ "${status}"              == 0                          ]]
+  [[ "${output}"              == *"Available subcommands:"* ]]
   _formatted_entries="$(printf "%s\n" "${output}" | sed -n 's/^  //p')"
-  [[ "${_formatted_entries}" == "${_raw_output}" ]]
+  [[ "${_formatted_entries}"  == "${_raw_output}"           ]]
 }
 
 @test "'subcommands --raw' lists entries in sorted order." {
@@ -27,6 +27,6 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
+  [[ "${status}" == 0                                     ]]
   [[ "${output}" == "$(printf "%s\n" "${output}" | sort)" ]]
 }

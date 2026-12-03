@@ -59,14 +59,14 @@ HEREDOC
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"Example Brew Font"* ]]
-  [[ "${output}" == *"font install homebrew font-example"* ]]
-  [[ "${output}" == *"Example Fontshare Font"* ]]
-  [[ "${output}" == *"font install fontshare example-fontshare"* ]]
-  [[ "${output}" == *"Example Google Font"* ]]
-  [[ "${output}" == *"font install google"* ]]
-  [[ "${output}" == *"3 match(es)"* ]]
+  [[ "${status}" == 0                                             ]]
+  [[ "${output}" == *"Example Brew Font"*                         ]]
+  [[ "${output}" == *"font install homebrew font-example"*        ]]
+  [[ "${output}" == *"Example Fontshare Font"*                    ]]
+  [[ "${output}" == *"font install fontshare example-fontshare"*  ]]
+  [[ "${output}" == *"Example Google Font"*                       ]]
+  [[ "${output}" == *"font install google"*                       ]]
+  [[ "${output}" == *"3 match(es)"*                               ]]
 }
 
 @test "'search' with no matches reports no matches for each catalog." {
@@ -77,11 +77,11 @@ HEREDOC
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"Homebrew:"*"(no matches)"* ]]
+  [[ "${status}" == 0                             ]]
+  [[ "${output}" == *"Homebrew:"*"(no matches)"*  ]]
   [[ "${output}" == *"Fontshare:"*"(no matches)"* ]]
-  [[ "${output}" == *"Google:"*"(no matches)"* ]]
-  [[ "${output}" == *"0 match(es)"* ]]
+  [[ "${output}" == *"Google:"*"(no matches)"*    ]]
+  [[ "${output}" == *"0 match(es)"*               ]]
 }
 
 @test "'search' with an invalid pattern exits with error." {
@@ -90,7 +90,7 @@ HEREDOC
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
+  [[ "${status}" == 1                             ]]
   [[ "${output}" == *"Invalid search pattern: ["* ]]
 }
 
@@ -100,7 +100,7 @@ HEREDOC
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
-  [[ "${lines[0]}" =~ Usage: ]]
-  [[ "${lines[1]}" =~ font\ search ]]
+  [[ "${status}"    == 1            ]]
+  [[ "${lines[0]}"  =~ Usage:       ]]
+  [[ "${lines[1]}"  =~ font\ search ]]
 }

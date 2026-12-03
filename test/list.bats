@@ -14,11 +14,11 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"Installed with font:"* ]]
-  [[ "${output}" == *"url Example"* ]]
-  [[ "${output}" == *"google Open Sans"* ]]
-  [[ "${output}" != *"Installed on the system:"* ]]
+  [[ "${status}" == 0                             ]]
+  [[ "${output}" == *"Installed with font:"*      ]]
+  [[ "${output}" == *"url Example"*               ]]
+  [[ "${output}" == *"google Open Sans"*          ]]
+  [[ "${output}" != *"Installed on the system:"*  ]]
 }
 
 @test "'list --source' with a source filters installed fonts." {
@@ -31,10 +31,10 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"google Open Sans"* ]]
-  [[ "${output}" != *"url Example"* ]]
-  [[ "${output}" != *"Installed on the system:"* ]]
+  [[ "${status}" == 0                             ]]
+  [[ "${output}" == *"google Open Sans"*          ]]
+  [[ "${output}" != *"url Example"*               ]]
+  [[ "${output}" != *"Installed on the system:"*  ]]
 }
 
 @test "'list' searches installed fonts without case sensitivity." {
@@ -46,8 +46,8 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"google Open Sans"* ]]
+  [[ "${status}" == 0                     ]]
+  [[ "${output}" == *"google Open Sans"*  ]]
 }
 
 @test "'list' with no matching search results prints a message." {
@@ -56,8 +56,8 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"(no matches)"* ]]
+  [[ "${status}" == 0                 ]]
+  [[ "${output}" == *"(no matches)"*  ]]
 }
 
 @test "'list --no-source' excludes fonts with recorded sources." {
@@ -71,10 +71,10 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"Without a recorded source:"* ]]
-  [[ "${output}" == *"(no matches)"* ]]
-  [[ "${output}" != *"FontListTrackedUnique.ttf"* ]]
+  [[ "${status}" == 0                               ]]
+  [[ "${output}" == *"Without a recorded source:"*  ]]
+  [[ "${output}" == *"(no matches)"*                ]]
+  [[ "${output}" != *"FontListTrackedUnique.ttf"*   ]]
 }
 
 @test "'list' with an unsupported source exits with error." {
@@ -83,8 +83,8 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
-  [[ "${output}" == *"Unsupported font source: unsupported"* ]]
+  [[ "${status}" == 1                                         ]]
+  [[ "${output}" == *"Unsupported font source: unsupported"*  ]]
 }
 
 @test "'list' with conflicting source options exits with error." {
@@ -93,6 +93,6 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
+  [[ "${status}" == 1                                           ]]
   [[ "${output}" == *"Can't combine --source and --no-source."* ]]
 }

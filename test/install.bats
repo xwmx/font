@@ -13,11 +13,11 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"Installed 1 font file(s) for 'Example'"* ]]
-  [[ -f "${FONT_DIR}/Example.ttf" ]]
-  [[ "$(cat "${FONT_DIR}/Example.ttf")" == "font data" ]]
-  [[ "$(cat "${FONT_MANIFEST_DIR}/url/Example")" == "${FONT_DIR}/Example.ttf" ]]
+  [[ "${status}" == 0                                                           ]]
+  [[ "${output}" == *"Installed 1 font file(s) for 'Example'"*                  ]]
+  [[ -f "${FONT_DIR}/Example.ttf"                                               ]]
+  [[ "$(cat "${FONT_DIR}/Example.ttf")"           == "font data"                ]]
+  [[ "$(cat "${FONT_MANIFEST_DIR}/url/Example")"  == "${FONT_DIR}/Example.ttf"  ]]
 }
 
 @test "'install --url' with a valid file URL installs a font." {
@@ -29,9 +29,9 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 0 ]]
-  [[ "${output}" == *"Installed 1 font file(s) for 'Example'"* ]]
-  [[ -f "${FONT_DIR}/Example.otf" ]]
+  [[ "${status}" == 0                                                         ]]
+  [[ "${output}" == *"Installed 1 font file(s) for 'Example'"*                ]]
+  [[ -f "${FONT_DIR}/Example.otf"                                             ]]
   [[ "$(cat "${FONT_MANIFEST_DIR}/url/Example")" == "${FONT_DIR}/Example.otf" ]]
 }
 
@@ -41,9 +41,9 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
-  [[ "${output}" =~ Unsupported\ URL ]]
-  [[ ! -e "${FONT_DIR}/Example.txt" ]]
+  [[ "${status}" == 1                 ]]
+  [[ "${output}" =~ Unsupported\ URL  ]]
+  [[ ! -e "${FONT_DIR}/Example.txt"   ]]
 }
 
 @test "'install' with a missing file URL exits with error." {
@@ -52,9 +52,9 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
-  [[ "${output}" =~ File\ not\ found ]]
-  [[ ! -e "${FONT_DIR}/Missing.ttf" ]]
+  [[ "${status}" == 1                 ]]
+  [[ "${output}" =~ File\ not\ found  ]]
+  [[ ! -e "${FONT_DIR}/Missing.ttf"   ]]
 }
 
 @test "'install --url' with a source argument exits with error." {
@@ -73,7 +73,7 @@ load test_helper
   printf "\${status}: '%s'\\n" "${status}"
   printf "\${output}: '%s'\\n" "${output}"
 
-  [[ "${status}" == 1 ]]
-  [[ "${lines[0]}" =~ Usage: ]]
-  [[ "${lines[1]}" =~ font\ install ]]
+  [[ "${status}"    == 1              ]]
+  [[ "${lines[0]}"  =~ Usage:         ]]
+  [[ "${lines[1]}"  =~ font\ install  ]]
 }
